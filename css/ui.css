@@ -1,0 +1,235 @@
+/* Aoi Kingdom — attack feel, league/daily, backpack, themes, Builder/Capital screens */
+  /* ---------- Phase D: attack feel ---------- */
+  #battleHud .pct.pop{animation:barPulse .4s ease}
+  #battleTimer.low{color:#ff5c5c;animation:timerPulse .5s ease infinite alternate}
+  @keyframes timerPulse{from{transform:scale(1)}to{transform:scale(1.16)}}
+  #battleLoot.pop{animation:barPulse .4s ease;display:inline-block}
+  #starSlam{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;flex-direction:column;pointer-events:none}
+  #starSlam .bigStar{font-size:clamp(110px,34vw,190px);line-height:1;color:#ffd21c;
+    text-shadow:0 0 34px rgba(255,210,28,.95),0 8px 0 #b87a00,0 16px 34px rgba(0,0,0,.45)}
+  #starSlam .starLabel{font-size:clamp(20px,6vw,30px);font-weight:900;letter-spacing:1px;color:#fff;
+    background:linear-gradient(180deg,rgba(122,74,16,.95),rgba(74,40,8,.95));border:3px solid #ffe97a;
+    border-radius:999px;padding:7px 22px;margin-top:-8px;text-shadow:0 2px 3px rgba(0,0,0,.6)}
+  #starSlam.slam{animation:starSlamIn 1.25s cubic-bezier(.2,1.6,.35,1) both}
+  @keyframes starSlamIn{0%{transform:scale(3.2) rotate(-16deg);opacity:0}
+    32%{transform:scale(.92) rotate(2deg);opacity:1}45%{transform:scale(1.06) rotate(0)}
+    58%{transform:scale(1)}82%{opacity:1}100%{transform:scale(1.04) translateY(-16px);opacity:0}}
+  #queenBanner{position:fixed;top:calc(env(safe-area-inset-top,0px) + 118px);left:50%;z-index:26;display:none;
+    transform:translateX(-50%);padding:10px 26px;font-weight:900;font-size:clamp(16px,5vw,22px);letter-spacing:1px;
+    color:#4d2c00;background:linear-gradient(180deg,#ffe97a,#ffb300);border:4px solid #fff3c2;border-radius:999px;
+    box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 3px 0 rgba(255,255,255,.6);white-space:nowrap}
+  #queenBanner.show{animation:queenIn 1.9s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes queenIn{0%{transform:translateX(-50%) translateY(-34px) scale(.8);opacity:0}
+    18%{transform:translateX(-50%) translateY(0) scale(1.05);opacity:1}
+    28%{transform:translateX(-50%) scale(1)}82%{opacity:1}
+    100%{transform:translateX(-50%) translateY(-12px);opacity:0}}
+  .dmgNum{position:fixed;z-index:44;pointer-events:none;font-weight:900;color:#fff;
+    text-shadow:0 2px 0 rgba(90,10,0,.85),0 3px 7px rgba(0,0,0,.55);transform:translate(-50%,-50%);
+    animation:dmgFloat .85s ease-out both;white-space:nowrap}
+  @keyframes dmgFloat{0%{opacity:0;margin-top:8px}18%{opacity:1}100%{opacity:0;margin-top:-46px}}
+  .troopCard .cnt.pop{animation:cntPop .38s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes cntPop{0%{transform:scale(1.65)}100%{transform:scale(1)}}
+  #heroAbilityBtn.ready{animation:novaPulse .85s ease-in-out infinite alternate}
+  .heroAbilityBtn2{display:none;min-height:52px;padding:10px 14px;border-radius:16px;border:3px solid #ffe9a8;
+    background:linear-gradient(180deg,#ffe97a,#e08a00);color:#4d2c00;font-weight:900;font-size:14px;
+    box-shadow:0 5px 0 #9e5f00,inset 0 2px 0 rgba(255,255,255,.6);cursor:pointer;max-width:calc(100vw - 24px)}
+  .heroAbilityBtn2.ready{animation:novaPulse .85s ease-in-out infinite alternate}
+  .heroAbilityBtn2.used{filter:grayscale(.85) brightness(.72);box-shadow:0 4px 0 #6b5a2e;animation:none}
+  @keyframes novaPulse{from{transform:scale(1);box-shadow:0 7px 0 #9e5f00,0 0 14px rgba(255,210,28,.55)}
+    to{transform:scale(1.07);box-shadow:0 7px 0 #9e5f00,0 0 34px rgba(255,210,28,.95)}}
+  #heroAbilityBtn.used{filter:grayscale(.85) brightness(.72);box-shadow:0 4px 0 #6b5a2e;animation:none}
+  .lootBox b.counting{animation:barPulse .5s ease}
+  @media (prefers-reduced-motion:reduce){#starSlam.slam,#queenBanner.show,.dmgNum,#heroAbilityBtn.ready,#battleTimer.low{animation:none}}
+  /* ---------- Phase 2: league / daily / achievements / guild ---------- */
+  .leagueBadge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:900;color:#241243;margin-left:5px;vertical-align:1px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+  .progBar{height:12px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.3);border-radius:8px;overflow:hidden;margin-top:6px}
+  .progBar i{display:block;height:100%;background:linear-gradient(180deg,#ffe97a,#e08a00);border-radius:6px;transition:width .35s ease}
+  .progBar.teal i{background:linear-gradient(180deg,#7bf0e2,#0da89b)}
+  .equipRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .equipBtn{flex:1 1 44%;min-height:56px;border-radius:15px;padding:9px;font-weight:900;font-size:13.5px;line-height:1.35;
+    border:3px solid rgba(217,198,255,.55);background:rgba(255,255,255,.1);text-align:left}
+  .equipBtn.sel{border-color:#ffd21c;background:linear-gradient(180deg,rgba(255,210,28,.3),rgba(255,255,255,.08));box-shadow:0 0 0 3px rgba(255,210,28,.4)}
+  #endBattleBtn{position:sticky;right:0;flex:0 0 auto;z-index:2}
+  .troopCard.guildCard{border-color:#2ee6a8;background:linear-gradient(180deg,rgba(10,90,70,.97),rgba(6,52,44,.97))}
+  .troopCard.siegeCard{border-color:#ffb35c;background:linear-gradient(180deg,rgba(110,58,16,.97),rgba(70,34,8,.97))}
+  .troopCard.wardenCard{border-color:#5cf0b8;background:linear-gradient(180deg,rgba(16,96,64,.97),rgba(8,58,40,.97))}
+  .secTitle{font-size:19px;text-align:left;margin:16px 0 8px}
+  /* ---------- Phase 9: backpack / tabs / emote ---------- */
+  .tabRow{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 4px}
+  .tabBtn{flex:1 1 22%;min-height:54px;border-radius:15px;padding:8px 6px;font-weight:900;font-size:14px;
+    border:3px solid rgba(217,198,255,.55);background:rgba(255,255,255,.1);color:#fff}
+  .tabBtn.sel{border-color:#ffd21c;background:linear-gradient(180deg,rgba(255,210,28,.35),rgba(255,255,255,.1));
+    box-shadow:0 0 0 3px rgba(255,210,28,.4)}
+  #emoteBtn{display:none;min-height:52px;padding:10px 14px;border-radius:16px;border:3px solid #ffe3f0;
+    background:linear-gradient(180deg,#ffc2da,#e56aa8);color:#5c1038;font-weight:900;font-size:15px;
+    box-shadow:0 5px 0 #b83a7e,inset 0 2px 0 rgba(255,255,255,.6);cursor:pointer}
+  @media (max-width:420px){.sideBtn{font-size:13px;padding:8px 1px}.sideBtn small{font-size:10px;letter-spacing:0}#attackBtn{font-size:16px}}
+  /* ---------- Phase 3: day/night, claim dots, resource floats, results ---------- */
+  #nightSky{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;
+    background:linear-gradient(180deg,#0b1038 0%,#16235e 34%,#2a3a7d 58%,#4a4a8f 80%,#6e5a9e 100%)}
+  #nightSky .moon{position:absolute;top:9%;right:14%;width:64px;height:64px;border-radius:50%;
+    background:radial-gradient(circle at 38% 34%,#ffffff,#f2ecff 55%,#cfc4f2);
+    box-shadow:0 0 34px 12px rgba(220,225,255,.55),0 0 90px 34px rgba(150,170,255,.3)}
+  #nightSky .moon::after{content:"";position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(circle at 66% 58%,rgba(170,160,220,.5) 0 7px,transparent 8px),
+    radial-gradient(circle at 40% 72%,rgba(170,160,220,.45) 0 5px,transparent 6px),
+    radial-gradient(circle at 58% 30%,rgba(170,160,220,.4) 0 4px,transparent 5px)}
+  #scene{z-index:1}
+  #loader.night{background:linear-gradient(180deg,#0b1038 0%,#1c2c6e 45%,#3a3a7d 75%,#5c4a8f 100%)}
+  #loader.night .tag{background:rgba(30,30,80,.8);color:#ffe9a8}
+  #loader.night #loadTip{color:#e2d8fb;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+  #zoomBtns #themeBtn{font-size:25px;line-height:1;width:60px;height:60px;min-height:60px;
+    background:linear-gradient(180deg,#7a4a16,#4a2c8a);border:3.5px solid #ffd21c;
+    box-shadow:0 5px 14px rgba(20,30,80,.5),0 0 16px rgba(255,210,28,.45),inset 0 2px 0 rgba(255,255,255,.35)}
+  #themeBtn small{display:block;font-size:9.5px;font-weight:900;letter-spacing:.5px;color:#ffe97a;margin-top:2px}
+  .claimDot{position:absolute;top:-7px;right:-7px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;
+    background:linear-gradient(180deg,#ff8a5c,#f0442e);border:2.5px solid #ffe3c2;color:#fff;
+    font-size:13px;font-weight:900;display:none;align-items:center;justify-content:center;
+    box-shadow:0 3px 8px rgba(0,0,0,.45);z-index:3;animation:claimPulse 1s ease-in-out infinite alternate}
+  .claimDot.on{display:flex}
+  @keyframes claimPulse{from{transform:scale(1)}to{transform:scale(1.16)}}
+  #villageTag,#settingsBtn{position:relative}
+  .resFloat{position:fixed;z-index:65;pointer-events:none;font-weight:900;font-size:19px;
+    text-shadow:0 2px 0 rgba(0,0,0,.75),0 3px 8px rgba(0,0,0,.5);white-space:nowrap;
+    transform:translate(-50%,0);animation:resFloatUp 1.15s ease-out both}
+  @keyframes resFloatUp{0%{opacity:0;margin-top:10px}16%{opacity:1}100%{opacity:0;margin-top:-52px}}
+  #modalWrap{animation:modalFade .22s ease both}
+  @keyframes modalFade{from{opacity:0}to{opacity:1}}
+  #modal.victory{border-color:#ffd21c;box-shadow:0 24px 60px rgba(20,30,80,.6),0 0 44px rgba(255,210,28,.5),inset 0 2px 0 rgba(255,255,255,.35)}
+  #modal.defeat{border-color:#8a86b8;filter:saturate(.82)}
+  #modal .lootBox{animation:lootPop .5s cubic-bezier(.2,1.6,.4,1) both}
+  #modal .lootBox:nth-child(2){animation-delay:.14s}
+  #modal .lootBox:nth-child(3){animation-delay:.28s}
+  @keyframes lootPop{from{transform:scale(.6) translateY(14px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+  #toast.show{animation:popInX .3s cubic-bezier(.2,1.5,.4,1) both}
+  @media (prefers-reduced-motion:reduce){.claimDot,#modal .lootBox,#toast.show,#modalWrap{animation:none}.resFloat{animation-duration:.4s}}
+
+  /* ---------- Phase 5: mini-app final polish ---------- */
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  button{touch-action:manipulation}
+  #leftHud{min-width:0;flex:1 1 auto}
+  #villageTag{min-width:0;max-width:100%}
+  #villageTag>div{min-width:0;overflow:hidden}
+  #resources{flex:none}
+  #villageTag .vname{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11.5px,3.1vw,17px)}
+  #villageTag .troph{white-space:nowrap}
+  .resBar b,.resBar .cap{white-space:nowrap}
+  .resBar .cap{font-size:10px}
+  #queenBanner{max-width:94vw;white-space:normal;text-align:center;line-height:1.25}
+  #battleHud{max-width:94vw}
+  #heroAbilityBtn{max-width:calc(100vw - 24px);white-space:normal;line-height:1.2}
+  #sheet h2,#modal h2,#infoPanel h3{overflow-wrap:break-word}
+  .card b,.card p,.trainRow b,.trainRow p,.enemyCard b,.enemyCard p,.campRow b,.campRow small{overflow-wrap:break-word}
+  .setRow{flex-wrap:wrap}
+  .setRow span{flex:1 1 140px;min-width:0}
+  .setRow button{flex:none}
+  .profileGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+  .profileStat{background:rgba(0,0,0,.32);border:3px solid rgba(255,214,150,.55);border-radius:16px;padding:10px 12px;text-align:center;min-width:0}
+  .profileStat b{display:block;font-size:21px;line-height:1.15;overflow-wrap:break-word}
+  .profileStat span{font-size:11px;font-weight:900;letter-spacing:.6px;color:#e2d8fb}
+  .nameRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .nameRow input{flex:1 1 180px;min-width:0;min-height:54px;border-radius:15px;border:3px solid #e2d2ff;
+    background:rgba(0,0,0,.4);color:#fff;font-family:inherit;font-size:16px;font-weight:900;padding:10px 14px;outline:none}
+  .nameRow input:focus{border-color:#ffd21c;box-shadow:0 0 0 3px rgba(255,210,28,.4)}
+  .nameRow button{flex:none;min-height:54px;border-radius:15px;padding:10px 18px;font-weight:900;font-size:15px;
+    border:3px solid #c2ffe9;background:linear-gradient(180deg,#5cf0b8,#0da271);color:#04382a;box-shadow:0 5px 0 #07714e}
+  @media (max-width:430px){
+    .troopCard{min-height:64px;padding:5px 1px 4px}
+    .troopCard svg{width:34px;height:34px}
+    #endBattleBtn{min-height:64px}
+    #deployHint{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 168px)}
+    #levelBadge{width:40px;height:40px}
+    #villageTag{padding-right:8px;gap:6px}
+  }
+  @media (max-width:380px){
+    .resBar{min-width:112px}
+    .resBar .cap{font-size:9px}
+    .trainRow{gap:9px;padding:9px}
+    .trainBtn{min-width:70px;padding:9px 10px}
+    .card{padding:10px}
+    #sheet{padding-left:10px;padding-right:10px}
+    #modal{padding:16px 13px}
+    .profileStat b{font-size:18px}
+  }
+  @media (max-height:560px){
+    #sheet{max-height:88dvh}
+    #attackBtn{min-height:56px}.sideBtn{min-height:54px}
+    .resBar{min-height:34px}.resBar .dot{width:21px;height:21px}
+    #villageTag{min-height:48px}
+    .troopCard,#endBattleBtn{min-height:64px}
+    #deployHint{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 152px)}
+  }
+
+  /* ---------- Phase 10: Builder Base + Guild Capital ---------- */
+  #travelBtns{position:fixed;left:8px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 188px);z-index:21;display:flex;flex-direction:column;gap:8px}
+  #travelBtns button{min-width:104px;min-height:56px;border-radius:17px;padding:7px 10px;font-weight:900;font-size:14px;line-height:1.15;text-align:left;border:3px solid #ffe9c2;box-shadow:0 6px 0 rgba(60,30,0,.55),0 10px 20px rgba(20,30,80,.4),inset 0 3px 0 rgba(255,255,255,.5);text-shadow:0 1px 2px rgba(0,0,0,.55)}
+  #travelBtns small{display:block;font-size:10.5px;font-weight:800;opacity:.92}
+  #builderTravelBtn{background:linear-gradient(180deg,#ffb35c,#d96a1e)}
+  #capitalTravelBtn{background:linear-gradient(180deg,#9b6fe0,#4a2c8a);border-color:#e2d2ff}
+  #expedition{position:fixed;inset:0;z-index:35;display:none;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;color:#fff;background:linear-gradient(180deg,#2f8fd8 0%,#79c7f2 34%,#cdeffd 62%,#ffe9b8 100%)}
+  #expedition.capitalBg{background:linear-gradient(180deg,#241243 0%,#4a2c8a 38%,#8a5fc0 68%,#ffc2da 100%)}
+  .expWrap{width:min(1020px,100%);margin:0 auto;padding:10px 10px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 22px)}
+  .expHead{position:sticky;top:8px;z-index:5;display:flex;gap:8px;align-items:center;padding:10px;border-radius:20px;background:linear-gradient(180deg,rgba(52,34,96,.97),rgba(34,20,70,.97));border:3px solid rgba(255,214,150,.9);box-shadow:0 10px 24px rgba(20,30,80,.45)}
+  .expHead h2{margin:0;font-size:clamp(19px,5vw,28px);line-height:1.05;text-shadow:0 2px 3px rgba(0,0,0,.6)}
+  .expHead p{margin:2px 0 0;font-size:12.5px;font-weight:800;color:#e2d8fb;line-height:1.35}
+  .expHead .grow{flex:1;min-width:0}
+  .expBack{flex:none;background:linear-gradient(180deg,#ffb35c,#f0442e);border:3px solid #ffe9c2;border-radius:15px;padding:10px 13px;font-weight:900;box-shadow:0 5px 0 #b32a1a}
+  .expTabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .expTabs button{min-height:58px;border-radius:17px;border:3px solid rgba(255,255,255,.75);font-weight:900;font-size:16px;background:linear-gradient(180deg,rgba(52,34,96,.92),rgba(34,20,70,.94));box-shadow:0 6px 0 rgba(30,10,70,.65)}
+  .expTabs button.sel{border-color:#ffd21c;background:linear-gradient(180deg,#ffb35c,#e05a2b);color:#fff}
+  .expRes{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+  .expRes span{background:rgba(20,10,50,.78);border:2px solid rgba(255,214,150,.75);border-radius:999px;padding:6px 11px;font-weight:900;font-size:13px}
+  .expMsg{display:none;margin:8px 0;padding:10px 12px;border-radius:15px;background:rgba(20,10,50,.88);border:3px solid #ffd21c;font-weight:850;font-size:14px;line-height:1.4}
+  .expPanel{background:linear-gradient(180deg,rgba(58,38,110,.97),rgba(32,20,68,.98));border:3px solid rgba(255,214,150,.85);border-radius:21px;padding:13px;margin:10px 0;box-shadow:0 10px 24px rgba(20,30,80,.35),inset 0 2px 0 rgba(255,255,255,.25)}
+  .expPanel h3{margin:0 0 5px;font-size:20px;text-shadow:0 2px 3px rgba(0,0,0,.55)}
+  .expPanel .sub{margin:0 0 10px;color:#e2d8fb;font-size:13.5px;font-weight:750;line-height:1.45}
+  .expCanvas{display:block;width:100%;height:auto;border-radius:18px;border:3px solid rgba(255,255,255,.85);background:#7cc6f5;touch-action:manipulation;box-shadow:0 8px 20px rgba(20,30,80,.35)}
+  .expGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:9px}
+  .expCard{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06));border:3px solid rgba(217,198,255,.55);border-radius:17px;padding:10px;min-width:0}
+  .expCard.locked{opacity:.58}
+  .expCard .ic{font-size:34px;line-height:1.1}
+  .expCard b{display:block;font-size:15px;line-height:1.2;margin:3px 0}
+  .expCard p{margin:3px 0 8px;color:#ece4ff;font-size:12.5px;line-height:1.42}
+  .expCard .meta{font-size:12px;font-weight:900;color:#ffd76e;line-height:1.4}
+  .expBtn{width:100%;min-height:52px;border-radius:14px;padding:8px 9px;font-weight:900;font-size:13.5px;line-height:1.25;border:3px solid #ffd6f2;background:linear-gradient(180deg,#ff9ad2,#e02b8f);box-shadow:0 5px 0 #a31a68,inset 0 2px 0 rgba(255,255,255,.5);text-shadow:0 1px 2px rgba(90,0,50,.6)}
+  .expBtn.alt{background:linear-gradient(180deg,#7bf0e2,#0da89b);border-color:#c2fff4;box-shadow:0 5px 0 #07714e;color:#043b38;text-shadow:none}
+  .expBtn.gold{background:linear-gradient(180deg,#ffd76e,#e08a00);border-color:#fff0c2;box-shadow:0 5px 0 #9e5f00;color:#4d2c00;text-shadow:none}
+  .expBtn.purple{background:linear-gradient(180deg,#9b6fe0,#5b32b8);border-color:#e2d2ff;box-shadow:0 5px 0 #3c1e7e}
+  .expBtn:disabled{opacity:.45}
+  .expRow{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border:3px solid rgba(217,198,255,.5);border-radius:17px;padding:10px;margin:0 0 9px}
+  .expRow .ic{flex:none;width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.4),rgba(255,255,255,.08));border:2px solid rgba(255,214,150,.7)}
+  .expRow .info{flex:1;min-width:0}
+  .expRow b{font-size:16px}
+  .expRow p{margin:2px 0;color:#ece4ff;font-size:12.8px;line-height:1.42}
+  .expRow .act{flex:0 1 150px;min-width:104px}
+  .expBtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px;margin-top:9px}
+  .expBar{height:13px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.3);border-radius:8px;overflow:hidden;margin-top:6px}
+  .expBar i{display:block;height:100%;background:linear-gradient(180deg,#7bf0e2,#19b8a8);border-radius:6px}
+  .expBattleTop{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:8px 0}
+  .expBattleTop span{background:rgba(20,10,50,.85);border:2px solid rgba(255,214,150,.8);border-radius:999px;padding:6px 11px;font-weight:900}
+  .expDeploy{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px;margin-top:9px}
+  .expDeploy button{min-height:78px;border-radius:16px;border:3px solid rgba(217,198,255,.75);background:linear-gradient(180deg,rgba(58,38,110,.97),rgba(32,20,68,.98));padding:6px 3px;font-weight:900;font-size:11.5px;line-height:1.15;position:relative}
+  .expDeploy button.sel{border-color:#ffd21c;box-shadow:0 0 0 3px rgba(255,210,28,.55)}
+  .expDeploy button.empty{opacity:.42;filter:grayscale(.7)}
+  .expDeploy .ic{display:block;font-size:27px;line-height:1.15}
+  .expDeploy .cnt{position:absolute;top:-7px;right:-5px;background:#f0442e;border:2px solid #ffe3c2;border-radius:50%;width:27px;height:27px;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .expDistrictMap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .expDistrict{min-height:104px;border-radius:18px;border:3px solid rgba(255,255,255,.75);padding:9px;text-align:left;font-weight:900;line-height:1.25;box-shadow:0 6px 0 rgba(20,10,50,.45)}
+  .expDistrict small{display:block;font-weight:800;margin-top:3px}
+  .expDistrict.sel{border-color:#ffd21c;box-shadow:0 0 0 3px rgba(255,210,28,.55)}
+  .expDistrict.locked{opacity:.55;filter:grayscale(.45)}
+  @media (max-width:480px){
+    #travelBtns{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 182px)}
+    #travelBtns button{min-width:92px;min-height:52px;font-size:12.5px;padding:6px 8px}
+    .expGrid{grid-template-columns:1fr 1fr}
+    .expRow{align-items:flex-start}
+    .expRow .act{flex-basis:112px;min-width:96px}
+    .expRow .ic{width:50px;height:50px;font-size:27px}
+    .expDistrictMap{grid-template-columns:1fr 1fr}
+    .expHead{top:6px;padding:8px}
+  }
+  @media (max-width:360px){
+    .expGrid{grid-template-columns:1fr}
+    .expDeploy{grid-template-columns:repeat(4,minmax(0,1fr))}
+    #travelBtns button{min-width:84px}
+  }

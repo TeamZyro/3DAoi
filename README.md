@@ -4,7 +4,14 @@ A Clash-of-Clans-style 3D village strategy game with its own sky-island crystal 
 
 ## Play
 
-Open `index.html` in any modern browser (phone friendly, portrait). No build step — the whole game is one self-contained HTML file (Three.js from CDN). Progress saves in your browser (localStorage).
+Serve the folder and open it in any modern browser (phone friendly, portrait). No build step.
+
+```bash
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+Progress saves in your browser (localStorage).
 
 ## What's inside
 
@@ -18,6 +25,23 @@ Open `index.html` in any modern browser (phone friendly, portrait). No build ste
 - **Builder Base** — second island with its own troops, heroes, Clock Tower and Versus battles (simulated opponents)
 - **Guild Capital** — 9 districts, capital raids, Raid Medals (simulated guild)
 - Campaign (15 villages), league, achievements, daily challenges/rewards, quests
+
+## Project structure
+
+```
+index.html          slim page: DOM containers + ordered script tags
+css/                main.css (layout/HUD), ui.css (screens/themes)
+js/data/            data tables: buildings, troops, spells, heroes, levels, items...
+js/core/            state, save/load, audio, input/camera, grid/pathfinding
+js/world/           Three.js scene, island, 3D models, effects
+js/game/            UI screens, battle logic, home sim, Builder Base, Guild Capital
+js/vendor/          three.min.js
+assets/             reserved for future asset files (models/textures are code-built)
+docs/               ARCHITECTURE.md — where everything lives, how to add content
+```
+
+Scripts are classic (not modules) and load in a fixed order — see
+`docs/ARCHITECTURE.md` before reordering or adding files.
 
 ## Notes
 
