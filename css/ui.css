@@ -563,3 +563,76 @@ font-size:13px;min-width:26px;height:26px;border-radius:99px;display:flex;align-
 .proChev{flex:none;color:var(--pro-dim);font-size:22px;font-weight:900}
 .proClose{margin-top:16px}
 @media (max-width:380px){.proAvatar{width:66px;height:66px;font-size:30px}.proNameRow h2{font-size:19px}.proStats b{font-size:16px}}
+
+/* ===== SCREENSHOT FIXES: hierarchy, contrast, fit, landscape ===== */
+:root{--pro-dim:#e8e0fc}
+#modal .sub,.card p,.trainRow p,.enemyCard p,.campRow small,.proRowTx small,.proCard small{color:var(--pro-dim);font-size:13px}
+.moreItem small,.sideBtn small,.troopCard small,.expCard p,.expRow p{font-size:11px;opacity:.92}
+.leagueBadge{font-size:11px;padding:2px 8px}
+.resBar .cap{font-size:11px;color:#e8e0fc}
+#gemBar .cap,#builderBar .cap{display:block}
+#themeBtn small{font-size:11px}
+/* HUD: name fits, pills capped, landscape centered */
+#hudTop{width:min(860px,100%);margin-inline:auto}
+#leftHud{flex:1 1 auto;min-width:0}
+#villageTag{flex:1 1 auto;min-width:0;max-width:340px}
+#villageTag .vname{font-size:15px;white-space:nowrap;overflow:visible;text-overflow:clip}
+#villageTag .troph{font-size:13px}
+#settingsBtn{flex:none}
+#resources{width:100%;max-width:720px;margin-inline:auto}
+.resBar{max-width:150px}
+#homeBar{width:min(640px,100%);margin-inline:auto}
+#sheet{width:min(760px,100%);margin-inline:auto}
+#modal{width:min(520px,94vw)}
+#modal.moreModal,#modal.attackModal{width:min(460px,94vw);max-height:92dvh}
+.modalX{position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:44px;border-radius:12px;
+background:linear-gradient(180deg,#ff8a5c,#f0442e);border:2px solid #ffe3c2;font-size:17px;font-weight:900;z-index:2}
+#modal h2{padding-right:52px}
+/* MORE uniform grid, fit content */
+.moreGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.moreItem{min-height:76px;width:100%}
+.miWord{font-size:13.5px}
+.moreItem small{font-size:11px;line-height:1.25}
+/* ATTACK hierarchy */
+.choiceBtn.choicePrimary{min-height:88px}
+.choiceBtn.choicePrimary .chMain{font-size:25px}
+.choiceRow{display:flex;gap:10px}
+.choiceRow .choiceBtn{flex:1;min-height:64px;margin:0;padding:10px 12px;gap:9px;
+background:rgba(255,255,255,.09);border:1.5px solid var(--pro-line)}
+.choiceRow .chIcon{font-size:24px}
+.choiceRow .chMain{font-size:16px}
+.choiceRow .chMain small{font-size:11.5px}
+/* profile: Save not dominant */
+.proNameEdit button{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid var(--pro-line);box-shadow:none}
+.proStats{grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}
+/* shop/army tabs */
+.fixTabs{display:flex;gap:6px;margin:4px 0 10px;position:sticky;top:-11px;z-index:3;
+background:linear-gradient(180deg,#3b2273,#35206a);padding:8px 0}
+.fixTab{flex:1;min-height:48px;border-radius:12px;font-size:14px;font-weight:900;
+background:rgba(255,255,255,.07);border:1.5px solid var(--pro-line);color:#fff}
+.fixTab.sel{background:rgba(255,215,110,.18);border-color:var(--pro-gold);color:var(--pro-gold)}
+.fixLocked{margin-top:14px;background:rgba(0,0,0,.22);border:1.5px solid var(--pro-line);border-radius:14px;padding:10px}
+.fixLocked summary{font-size:14px;font-weight:900;cursor:pointer;min-height:32px;color:var(--pro-dim)}
+.fixLocked .cardGrid{margin-top:10px}
+.card p{font-size:12.5px}
+.card b{font-size:15px}
+/* presets compact row */
+.presetHost .secTitle{margin:2px 2px 6px}
+.presetHost .trainRow{padding:7px 9px;margin-bottom:6px;gap:8px}
+.presetHost .trainRow .ic{height:38px;width:38px;font-size:19px}
+.presetHost .trainRow p{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw}
+.presetHost .trainBtn{min-height:44px;padding:6px 9px;font-size:12px}
+.trainRow p{font-size:12.5px}
+@media (orientation:landscape){
+  #hudTop{flex-direction:row;align-items:flex-start;gap:8px}
+  #leftHud{width:auto}
+  #resources{width:auto;flex:1}
+  .resBar{max-width:128px}
+  #sheet{max-height:92dvh}
+  #coachMark{bottom:84px}
+}
+@media (max-width:380px){
+  #villageTag .vname{font-size:14px}
+  .resBar b{font-size:12.5px}
+  .fixTab{font-size:13px}
+}
