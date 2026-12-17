@@ -636,3 +636,80 @@ background:rgba(255,255,255,.07);border:1.5px solid var(--pro-line);color:#fff}
   .resBar b{font-size:12.5px}
   .fixTab{font-size:13px}
 }
+
+/* ===== PHONE PORTRAIT FINAL (360/390): no right-edge overflow ===== */
+html,body{max-width:100vw;overflow-x:hidden}
+*,*::before,*::after{box-sizing:border-box}
+#hudTop{left:0!important;right:0!important;width:100%!important;max-width:100vw;
+  padding:calc(env(safe-area-inset-top,0px) + 6px) calc(env(safe-area-inset-right,0px) + 8px) 0 calc(env(safe-area-inset-left,0px) + 8px);
+  top:0;flex-direction:column;gap:5px}
+#leftHud{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
+#villageTag{flex:1 1 auto;min-width:0;max-width:none}
+#villageTag>div{min-width:0;overflow:hidden}
+#villageTag .vname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#settingsBtn{flex:0 0 44px;width:44px;height:44px}
+#resources{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;
+  width:100%;max-width:none;margin:0}
+.resBar{min-width:0!important;max-width:none;width:auto;padding:3px 4px}
+.resBar b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resBar .cap{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#zoomBtns{right:calc(env(safe-area-inset-right,0px) + 8px)!important;max-width:48px}
+#zoomBtns button{width:44px;height:44px}
+#homeBar{left:0!important;right:0!important;width:100%!important;max-width:100vw;
+  padding:0 calc(env(safe-area-inset-right,0px) + 8px) calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px) calc(env(safe-area-inset-left,0px) + 8px);
+  bottom:0;gap:7px}
+#homeBar button{min-width:0}
+#attackBtn{flex:1.25 1 0}
+#homeBar .sideBtn{flex:1 1 0}
+#deployBar,#editBar,#infoPanel{left:8px!important;right:8px!important;width:auto!important;max-width:calc(100vw - 16px)}
+#sheet{left:0;right:0;width:100%;max-width:100vw}
+#modalWrap{padding:10px}
+#modal{width:min(460px,calc(100vw - 20px))!important;max-width:calc(100vw - 20px)}
+/* MORE uniform tiles, no void */
+.moreGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px}
+.moreItem{width:100%;min-height:74px;height:100%}
+.moreEmpty{visibility:hidden;pointer-events:none}
+.miIcon{font-size:23px;height:26px;display:flex;align-items:center;justify-content:center}
+.miWord{white-space:nowrap}
+.moreItem small{white-space:normal;line-height:1.2}
+#modal.moreModal{height:auto;max-height:92dvh}
+/* ATTACK bottom sheet */
+#modalWrap.sheetWrap{align-items:flex-end;padding:0}
+#modal.attackSheet{width:100%!important;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;
+  padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px)}
+.choiceBtn .chMain small{white-space:normal;text-wrap:balance;line-height:1.3}
+.choiceRow .chMain{font-size:15px}
+.modalX{width:44px;height:44px}
+/* BUILD 2-across phone, bigger */
+.cardGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+.card{min-width:0;padding:10px}
+.card .ic{height:56px;width:56px}
+.card .ic svg{width:50px;height:50px}
+.card b{font-size:15px}
+.card p{font-size:12.5px}
+.shopNote{font-size:12px;color:var(--pro-dim);line-height:1.45;margin:12px 2px 2px;text-align:center}
+.paneEmpty{grid-column:1/-1;text-align:center;color:var(--pro-dim);font-size:13px;padding:22px 10px}
+/* ARMY presets collapsed, sticky tabs, locked muted */
+.fixTabs{position:sticky;top:-11px;z-index:4}
+.presetHost{margin-bottom:8px}
+.presetToggle,.lockedToggle{width:100%;min-height:48px;border-radius:12px;font-size:14px;font-weight:900;
+  background:rgba(255,255,255,.08);border:1.5px solid var(--pro-line);color:#fff;margin:4px 0}
+.presetRows .trainRow{padding:7px 9px}
+.lockedRows .trainRow,.trainRow.locked{opacity:.55;filter:grayscale(.5)}
+/* Profile less dense, hidden scrollbar, fade, big pencil */
+#modal.phoneProfile{scrollbar-width:none;padding:18px 16px}
+#modal.phoneProfile::-webkit-scrollbar{display:none}
+.phoneProfile .proStats{gap:7px}
+.phoneProfile .proRow{min-height:56px}
+.proEditBtn{width:44px;height:44px;min-height:44px;font-size:19px;flex:0 0 44px}
+.scrollFade{position:sticky;bottom:-18px;height:34px;margin:0 -16px -18px;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(34,18,72,.95))}
+@media (max-width:380px){
+  .resBar .dot{width:13px;height:13px}
+  .resBar b{font-size:11.5px}
+  #villageTag .vname{font-size:13.5px}
+  .moreItem{min-height:70px}
+  .miWord{font-size:12px}
+  #attackBtn{font-size:16px}
+  #homeBar .sideBtn{font-size:13.5px}
+}
