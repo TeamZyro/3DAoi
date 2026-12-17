@@ -75,13 +75,13 @@ function applyTheme(dt,instant){
   scene.fog.color.copy(THEME_DAY.fog).lerp(THEME_NIGHT.fog,nf);
   hemi.color.copy(THEME_DAY.hemiSky).lerp(THEME_NIGHT.hemiSky,nf);
   hemi.groundColor.copy(THEME_DAY.hemiGround).lerp(THEME_NIGHT.hemiGround,nf);
-  hemi.intensity=0.78-0.24*nf;
+  hemi.intensity=0.86-0.16*nf; /* night readability floor */
   sun.color.copy(THEME_DAY.sun).lerp(THEME_NIGHT.sun,nf);
-  sun.intensity=2.9-1.35*nf;
+  sun.intensity=3.0-1.05*nf;
   rim.color.copy(THEME_DAY.rim).lerp(THEME_NIGHT.rim,nf);
   rim.intensity=0.5+0.35*nf;
-  fill.intensity=0.3-0.08*nf;
-  renderer.toneMappingExposure=1.15-0.05*nf;
+  fill.intensity=0.34-0.02*nf;
+  renderer.toneMappingExposure=1.18+0.04*nf;
   /* DOM writes only when the rounded value actually changes (per-frame
      style/attribute churn keeps the page from ever settling) */
   var skyOp=Math.round(nightFactor*50)/50;
@@ -157,7 +157,7 @@ function canvasTex(size,draw,rx,ry){
   tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
   tex.repeat.set(rx||1,ry||1);
   tex.colorSpace=THREE.SRGBColorSpace;
-  tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  tex.anisotropy=Math.min(qualityMode==="low"?2:4,renderer.capabilities.getMaxAnisotropy());
   tex.generateMipmaps=true;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;
   return tex;
 }

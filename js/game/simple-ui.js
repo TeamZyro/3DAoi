@@ -155,9 +155,9 @@ selectBuilding=function(b){
 
 /* ---------- 6) Coach marks: ATTACK -> BUILD -> ARMY, once ---------- */
 var COACH=[
-  {btn:"attackBtn",text:"👆 Tap ATTACK to fight and win loot!"},
-  {btn:"buildBtn",text:"👆 Tap BUILD to make new buildings!"},
-  {btn:"armyBtn",text:"👆 Tap ARMY to train troops!"},
+  {btn:"armyBtn",text:"👆 1. Tap ARMY — train a few troops (fast + cheap)."},
+  {btn:"attackBtn",text:"👆 2. Tap ATTACK → Story 1 — win your first loot!"},
+  {btn:"buildBtn",text:"👆 3. Tap BUILD — spend loot on a new building."},
   {btn:"moreBtn",text:"👆 Everything else is in MORE."}
 ];
 function coachStep(){

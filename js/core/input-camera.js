@@ -842,7 +842,7 @@ var _blobDummy=new THREE.Object3D();
 function ensureBlobMesh(){
   if(blobMesh)return blobMesh;
   blobMesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),
-    new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,opacity:0.95,
+    new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,opacity:0.82,
       depthWrite:false}),BLOB_CAP);
   blobMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   blobMesh.frustumCulled=false;blobMesh.count=0;blobMesh.renderOrder=2;

@@ -161,10 +161,27 @@ function updateGuards(dt){
         var d=Math.hypot(tr.x-g.x,tr.z-g.z);
         var inside=tr.x>bd.x0&&tr.x<bd.x1&&tr.z>bd.z0&&tr.z<bd.z1;
         var score=d+(inside?0:6); /* defend the inside first */
+        score+=(tr.maxHp?tr.hp/tr.maxHp:1)*1.4; /* finish wounded attackers */
         if(tr.kind==="totemStone")score-=12; /* totem taunts guards */
         else if(tr.angryT>0)score-=6; /* angry troops draw guard fire */
+        else{
+          if((tr.kind==="healer"||tr.kind==="druid")&&d<9)score-=2.6; /* kill the healer */
+          if(isSiegeKind(tr.kind))score-=1.6;
+          /* spread fire: do not send every guard onto one knight */
+          var focus=battle.guards.filter(function(o){return o!==g&&!o.dead&&o.target===tr;}).length;
+          score+=Math.min(focus,4)*1.25;
+          if(g.target===tr)score-=2.2; /* sticky: no target thrashing */
+        }
         if(score<bestScore){bestScore=score;best=tr;}
       });
+      /* leash: a lone troop outside must not drag guards off the Core.
+         Guards only chase far outside if the attacker is close to them. */
+      if(best&&g.post){
+        var bInside=best.x>bd.x0-1&&best.x<bd.x1+1&&best.z>bd.z0-1&&best.z<bd.z1+1;
+        var postD=Math.hypot(g.x-g.post.x,g.z-g.post.z);
+        var leash=isHeroKind(g.kind)||g.kind==="captain"?11.5:9;
+        if(!bInside&&postD>leash&&Math.hypot(best.x-g.x,best.z-g.z)>3.2)best=null;
+      }
       g.target=best;g.retarget=0.4;
     }
     var tr=g.target,moving=false;
@@ -238,8 +255,33 @@ function updateGuards(dt){
         if(!g.flyY)resolveCollision(g,enemyBuildings,[],0.3);
         g.yaw=angleLerp(g.yaw,Math.atan2(mdx,mdz),dt*9);
         moving=true;
+        /* guard stuck on a wall corner: sidestep to the free side + replan */
+        if(!g.flyY){
+          g.stuckT=(g.stuckT||0)+dt;
+          if(g.stuckT>0.8){
+            if(Math.hypot(g.x-(g.lastX==null?g.x:g.lastX),g.z-(g.lastZ==null?g.z:g.lastZ))<0.14){
+              g.stuckN=(g.stuckN||0)+1;
+              var occG=enemyOccupancy(),sideG=g.stuckN%2?1:-1;
+              for(var si=0;si<2;si++){
+                var sa=g.yaw+sideG*Math.PI/2;
+                var sx2=g.x+Math.sin(sa)*0.85,sz2=g.z+Math.cos(sa)*0.85;
+                if(!pointBlocked(occG,sx2,sz2,0.3,-1)){g.x=sx2;g.z=sz2;break;}
+                sideG=-sideG;
+              }
+              resolveCollision(g,enemyBuildings,[],0.3);
+              g.planT=0;g.path=null;
+              if(g.stuckN>=3){g.stuckN=0;g.retarget=0;} /* fresh pick */
+            }else g.stuckN=0;
+            g.stuckT=0;g.lastX=g.x;g.lastZ=g.z;
+          }
+        }
       }else{
         g.yaw=angleLerp(g.yaw,Math.atan2(dx,dz),dt*10);
+        /* ranged guards step back instead of hugging a melee attacker */
+        if(g.range>=2.5&&dist<1.15&&!g.flyY){
+          g.x-=dx/dist*g.speed*0.75*dt;g.z-=dz/dist*g.speed*0.75*dt;
+          resolveCollision(g,enemyBuildings,[],0.3);moving=true;
+        }
         if(g.cool<=0){
           g.cool=g.kind==="archer"?0.85:g.kind==="queen"||isHeroKind(g.kind)?0.75:g.kind==="rider"?0.72:
             g.kind==="dragon"||g.kind==="babyDragon"?0.9:g.kind==="wizard"?1.0:g.kind==="thrower"?1.15:0.8;g.atkT=0.34;
@@ -968,13 +1010,29 @@ function updateBattle(dt){
           if(od<nearAllyD){nearAllyD=od;nearestAlly=o;}
           if(!o.flyY){
             if(od<nearD){nearD=od;nearestGround=o;}
-            if(o.hp<o.maxHp){
-              var score=(o.hp/o.maxHp)*10+od*0.08;
+            if(o.hp<o.maxHp*0.97){
+              /* cluster-aware: prefer wounded groups + tanks, not one far
+                 straggler; sticky bonus stops ping-ponging between allies */
+              var cluster=0;
+              battle.troops.forEach(function(q){
+                if(q!==o&&!q.dead&&!q.flyY&&q.hp<q.maxHp&&
+                   Math.hypot(q.x-o.x,q.z-o.z)<=3.6)cluster++;
+              });
+              var score=(o.hp/o.maxHp)*6+od*0.34-Math.min(cluster,5)*0.85-
+                (o.maxHp>=1800?1.1:0)-(tr.allyTarget===o?2.4:0);
               if(score<injScore){injScore=score;injured=o;}
             }
           }
         });
-        tr.allyTarget=injured||nearestGround||nearestAlly||null;
+        /* keep healing the current ally until nearly full / far away,
+           unless someone nearby is about to die */
+        var cur=tr.allyTarget;
+        if(cur&&!cur.dead&&!cur.flyY&&cur.hp<cur.maxHp*0.92&&
+           Math.hypot(cur.x-tr.x,cur.z-tr.z)<=9&&
+           !(injured&&injured!==cur&&injured.hp<injured.maxHp*0.35&&
+             Math.hypot(injured.x-tr.x,injured.z-tr.z)<=7.5))
+          tr.allyTarget=cur;
+        else tr.allyTarget=injured||nearestGround||nearestAlly||null;
         tr.retarget=0.35;
       }
       var ally=tr.allyTarget;
@@ -986,10 +1044,11 @@ function updateBattle(dt){
       var hYawRate=dt>0?(((tr.yaw-prevHYaw+Math.PI*3)%(Math.PI*2))-Math.PI)/dt:0;
       tr.bank+=((Math.max(-0.42,Math.min(0.42,-hYawRate*0.22)))-tr.bank)*Math.min(1,dt*5);
       tr.mesh.rotation.set(0,tr.yaw,tr.bank);
-      if(hdist>desired){
+      if(hdist>desired||hdist<desired-1.15){
         var hSpeed=t.speed*(tr.rageT>0?1.45:1)*(tr.slowT>0?(tr.slowFactor||0.55):1);
-        tr.x+=Math.sin(tr.yaw)*hSpeed*dt;
-        tr.z+=Math.cos(tr.yaw)*hSpeed*dt;
+        var hDir=hdist>desired?1:-0.8; /* back off: do not hover in splash */
+        tr.x+=Math.sin(tr.yaw)*hSpeed*hDir*dt;
+        tr.z+=Math.cos(tr.yaw)*hSpeed*hDir*dt;
       }
       tr.walkPh+=dt*t.speed*3.2;
       var hu=tr.mesh.userData;
@@ -1030,7 +1089,7 @@ function updateBattle(dt){
           var od=Math.hypot(o.x-tr.x,o.z-tr.z);
           if(od<dNearD){dNearD=od;dNearest=o;}
           if(o.hp<o.maxHp){
-            var score=(o.hp/o.maxHp)*10+od*0.08;
+            var score=(o.hp/o.maxHp)*6+od*0.34-(tr.allyTarget===o?2.4:0);
             if(score<dScore){dScore=score;dInjured=o;}
           }
         });
@@ -1091,7 +1150,9 @@ function updateBattle(dt){
       if(gT)gD=Math.hypot(gT.x-tr.x,gT.z-tr.z);
       var aggroR=tr.kind==="headhunter"?8.5:
         (tr.kind==="bomber"||tr.kind==="wallSapper"||tr.kind==="superSapper")?2.7:
-        (tr.kind==="hero"||tr.kind==="golem"||tr.kind==="titan")?4.2:3.6;
+        (tr.kind==="lootRunner")?2.1:
+        isDefenseHunter(tr.kind)?2.4: /* giants keep walking to defenses */
+        (isHeroKind(tr.kind)||tr.kind==="golem"||tr.kind==="titan")?4.2:3.6;
       if(gT&&gD<=aggroR){
         var meleeGuard=!t.flying&&["archer","warden","prince","champion","wizard","thrower","witch","ruinWitch","superWitch","bowler","headhunter","apprentice","superArcher","superWizard","darkImp","superImp","stormOwl","poisonLizard","greedyRaven","phoenixPet","sneezyDragon"].indexOf(tr.kind)<0&&!(tr.jumpT>0)&&tr.kind!=="miner";
         var clearGuard=!meleeGuard||gD<1.7||
@@ -1283,19 +1344,29 @@ function updateBattle(dt){
       tr.x+=vx*dt;tr.z+=vz*dt;
       if(!flying&&!(tr.jumpT>0)&&tr.kind!=="miner"&&tr.kind!=="superMiner"&&!isWallJumper(tr.kind))resolveCollision(tr,enemyBuildings,[],troopRadius(tr.kind));
       tr.stuckT+=dt;
-      if(tr.stuckT>1.1){
-        if(!flying&&Math.hypot(tr.x-tr.lastX,tr.z-tr.lastZ)<0.18){
+      if(tr.stuckT>0.7){
+        var movedStuck=Math.hypot(tr.x-tr.lastX,tr.z-tr.lastZ);
+        if(!flying&&movedStuck<0.13){
           tr.stuckN=(tr.stuckN||0)+1;
-          if(tr.stuckN>=3){
-            /* truly stuck: sidestep and pick a fresh target */
-            tr.stuckN=0;
-            var sideA=tr.yaw+Math.PI/2;
-            tr.x+=Math.sin(sideA)*0.7;tr.z+=Math.cos(sideA)*0.7;
-            resolveCollision(tr,enemyBuildings,[],troopRadius(tr.kind));
-            tr.target=troopPickTarget(tr);tr.retarget=0.6;
+          /* sidestep to whichever side is actually free (not into a wall) */
+          var occS=enemyOccupancy(),radS=troopRadius(tr.kind),sideS=tr.stuckN%2?1:-1;
+          for(var ssi=0;ssi<2;ssi++){
+            var sa2=tr.yaw+sideS*Math.PI/2;
+            var ssx=tr.x+Math.sin(sa2)*0.9,ssz=tr.z+Math.cos(sa2)*0.9;
+            if(!pointBlocked(occS,ssx,ssz,radS,-1)){tr.x=ssx;tr.z=ssz;break;}
+            sideS=-sideS;
           }
-          planTroopPath(tr);
-        }else tr.stuckN=0;
+          resolveCollision(tr,enemyBuildings,[],radS);
+          if(tr.stuckN>=2){
+            /* still stuck: pick a fresh target, excluding the blocked one
+               first so we do not immediately re-choose the same building */
+            tr.stuckN=0;
+            var fresh=troopPickTarget(tr,tr.target?tr.target.id:null);
+            if(fresh)tr.target=fresh;
+            tr.retarget=0.6;
+          }
+          planTroopPath(tr);tr.planT=2.5;
+        }else if(movedStuck>0.3)tr.stuckN=0;
         tr.stuckT=0;tr.lastX=tr.x;tr.lastZ=tr.z;
       }
       tr.walkPh+=dt*t.speed*3.4;

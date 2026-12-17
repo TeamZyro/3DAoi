@@ -7,6 +7,12 @@ var $=function(id){return document.getElementById(id);};
 function fmt(n){return Math.floor(n).toLocaleString("en-IN");}
 function fmtCap(n){n=Math.floor(n);if(n>=100000)return "/ "+(n/100000).toFixed(1).replace(/\.0$/,"")+"L";
   if(n>=1000)return "/ "+(n/1000).toFixed(1).replace(/\.0$/,"")+"k";return "/ "+n;}
+/* Phone HUD pills are ~65px at 360px wide: compact big numbers so they
+   never ellipsis-truncate (exact value kept in the pill title). */
+function fmtHud(n){n=Math.floor(n);
+  if(n>=100000)return (n/100000).toFixed(1).replace(/\.0$/,"")+"L";
+  if(n>=10000)return (n/1000).toFixed(1).replace(/\.0$/,"")+"k";
+  return fmt(n);}
 function popEl(el,cls){
   if(!el)return;
   el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);
@@ -21,10 +27,12 @@ function hudShown(res){
   return S[res];
 }
 function refreshHUD(){
-  $("goldNum").textContent=fmt(hudShown("gold"));
-  $("elixirNum").textContent=fmt(hudShown("elixir"));
-  $("gemNum").textContent=fmt(hudShown("gems"));
-  var dn=$("darkNum");if(dn)dn.textContent=fmt(hudShown("dark"));
+  $("goldNum").textContent=fmtHud(hudShown("gold"));
+  $("elixirNum").textContent=fmtHud(hudShown("elixir"));
+  $("gemNum").textContent=fmtHud(hudShown("gems"));
+  var dn=$("darkNum");if(dn)dn.textContent=fmtHud(hudShown("dark"));
+  var gb=$("goldBar");if(gb)gb.title="Gold "+fmt(S.gold);
+  var eb=$("elixirBar");if(eb)eb.title="Elixir "+fmt(S.elixir);
   var dc=$("darkCap");if(dc)dc.textContent=coreLevel()>=3?fmtCap(capacity("dark")):"Lv 3";
   $("trophyNum").textContent=fmt(S.trophies);
   $("lvlNum").textContent=levelOf();
@@ -319,7 +327,7 @@ function renderShop(){
         return '';
       })()+'</p>'+
       '<span class="owned">'+owned+" / "+cap+" built"+(cap<t.max?" (upgrade Core, max "+t.max+")":"")+"</span>"+
-      (locked?'<span class="cost">🔒 Requires Core Lv '+t.coreReq+'</span>':
+      (locked?'<span class="cost">🔒 Unlocks at Core Lv '+t.coreReq+'</span>':
        maxed?'<span class="cost">MAX</span>':costHtml(t.cost))+"</button>";
   });
   html+="</div>";
@@ -657,7 +665,7 @@ function renderArmy(){
        t.dark?' <span class="lvlTag" style="background:#3c1e7e;color:#d9b8ff">DARK</span>':"")+
       ' <span style="color:#9fe8dd;font-weight:900">× '+(S.army[kind]||0)+(queued?" (+"+queued+" training)":"")+"</span>"+
       "<p>"+t.desc+(st.giant?"<br><b>Giant Form:</b> bigger body, +15% HP and +10% damage.":"")+
-      "<br>"+statLine+(locked?"<br><b>🔒 Requires Core Lv "+t.coreReq+"</b>":"")+"</p></div>"+
+      "<br>"+statLine+(locked?"<br><b>🔒 Unlocks at Core Lv "+t.coreReq+"</b>":"")+"</p></div>"+
       '<div style="display:flex;flex-direction:column;gap:6px;flex:none">'+
       (locked?'<button class="trainBtn" disabled>🔒 Requires<br>Core Lv '+t.coreReq+"</button>":
        t.super&&!superBoostActive(kind)?'<button class="trainBtn" disabled>⭐ Boost<br>first</button>':
@@ -728,7 +736,7 @@ function renderArmy(){
         "Ready: <b>"+guildTxt+"</b> ("+guildHousingUsed()+"/"+guildCapacity()+" space). Deploy the Guild card in a raid, load them into a carrying siege machine (Ram / Blimp / Cart / Sky Ship), or let them defend in Test My Defense.":
         "Request support troops from your Guild ("+guildCapacity()+" space, Hall Lv "+hall.level+")."+
         (gCd>0?" Guild regrouping: "+gCd+"s.":"")):
-      coreLevel()<2?"🔒 Build a Guild Hall at Crystal Core Lv 2 (BUILD shop) to request Guild support troops.":
+      coreLevel()<2?"🔒 Build a Guild Hall at Crystal Core Lv 3 (BUILD shop) to request Guild support troops.":
       "Build a Guild Hall in the BUILD shop, then request Ground / Air / Mixed support troops here.")+'</p></div>'+
     '<div style="display:flex;flex-direction:column;gap:6px;flex:none">'+
     ["ground","air","mixed"].map(function(gt){
@@ -882,7 +890,7 @@ function spellCardHtml(sk,btnAttr){
   return '<div class="trainRow'+(locked?" locked":"")+'" style="border-color:'+(sp.color||"#ffe97a")+'"><span class="ic">'+icon+'</span>'+
     '<div class="info"><b>'+sp.name+' Spell</b> <span class="lvlTag">LV '+lv+"</span> "+kindTag+
     ' <span style="color:#ffe97a;font-weight:900">× '+(S.spells[sk]||0)+(queued?" (+"+queued+" brewing)":"")+"</span>"+
-    "<p>"+sp.desc+"<br>"+statLine+(locked?"<br><b>🔒 Requires Core Lv "+sp.coreReq+"</b>":"")+"</p></div>"+
+    "<p>"+sp.desc+"<br>"+statLine+(locked?"<br><b>🔒 Unlocks at Core Lv "+sp.coreReq+"</b>":"")+"</p></div>"+
     '<div style="display:flex;flex-direction:column;gap:6px;flex:none">'+brewBtn+labBtn+"</div></div>";
 }
 function brewSpell(kind){

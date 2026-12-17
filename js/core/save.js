@@ -4,6 +4,8 @@
 "use strict";
 /* ---------- SAVE / LOAD (localStorage) ---------- */
 var SAVE_KEY="aoiKingdomSaveV1";
+var SAVE_BACKUP_KEY="aoiKingdomSaveV1_backup";
+var _lastBackupAt=0;
 function serializeBuilding(b){
   return {type:b.type,x:b.x,z:b.z,level:b.level,stored:Math.floor(b.stored||0),
     mode:DEF_MODES[b.type]?defMode(b):undefined,
@@ -17,7 +19,7 @@ function saveGame(){
       trophies:S.trophies,xp:S.xp,army:S.army,queue:S.queue,trainT:S.trainT||0,
       starsWon:S.starsWon,inventory:S.inventory,troopLv:S.troopLv,heroLv:S.heroLv,
       spells:S.spells,spellLv:S.spellLv,spellQueue:S.spellQueue,spellT:S.spellT||0,research:S.research,
-      campaignStars:S.campaignStars,storyLoot:S.storyLoot||{},layoutSlots:S.layoutSlots||[null,null,null],activeLayout:S.activeLayout||0,shieldUntil:S.shieldUntil||0,revengeList:S.revengeList||[],battleLog:S.battleLog||[],guildWar:S.guildWar||null,armyPresets:S.armyPresets||[null,null,null],lastArmy:S.lastArmy||null,starBonus:S.starBonus||{day:"",stars:0,claimed:false},guildChat:(S.guildChat||[]).slice(-40),donation:S.donation||{readyAt:0,pendingUntil:0,requests:0},gemBox:S.gemBox||{nextAt:0,activeId:0},layoutUndo:S.layoutUndo||null,defenseLog:S.defenseLog,claimed:S.claimed,
+      campaignStars:S.campaignStars,storyLoot:S.storyLoot||{},layoutSlots:S.layoutSlots||[null,null,null],activeLayout:S.activeLayout||0,shieldUntil:S.shieldUntil||0,revengeList:S.revengeList||[],battleLog:S.battleLog||[],guildWar:S.guildWar||null,armyPresets:S.armyPresets||[null,null,null],lastArmy:S.lastArmy||null,starBonus:S.starBonus||{day:"",stars:0,claimed:false},guildChat:(S.guildChat||[]).slice(-40),donation:S.donation||{readyAt:0,pendingUntil:0,requests:0},gemBox:S.gemBox||{nextAt:0,activeId:0},festival:S.festival||null,visitor:S.visitor||null,chest:S.chest||null,chapterRewards:S.chapterRewards||{},layoutUndo:S.layoutUndo||null,defenseLog:S.defenseLog,claimed:S.claimed,
       lastDaily:S.lastDaily,stats:S.stats,tutorialStep:tutorialStep,
       guild:S.guild,heroEquip:S.heroEquip,heroAbilityLv:S.heroAbilityLv,
       heroTraining:S.heroTraining,abilityTraining:S.abilityTraining,
@@ -29,22 +31,36 @@ function saveGame(){
       builder:S.builder||defaultBuilderState(),capital:S.capital||defaultCapitalState(),
       muted:muted,musicMuted:musicMuted,voiceMuted:voiceMuted,qualityMode:qualityMode,themeMode:themeMode,
       buildings:S.buildings.map(serializeBuilding)};
-    localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+    var payload=JSON.stringify(data);
+    /* keep last good save as backup (throttled) before overwriting */
+    var nowB=Date.now();
+    if(nowB-_lastBackupAt>60000){
+      try{var prev=localStorage.getItem(SAVE_KEY);
+        if(prev&&prev.length>50){JSON.parse(prev);
+          localStorage.setItem(SAVE_BACKUP_KEY,prev);_lastBackupAt=nowB;}}catch(e2){}
+    }
+    localStorage.setItem(SAVE_KEY,payload);
   }catch(e){}
 }
 function loadGame(){
   var raw=null;
   try{raw=localStorage.getItem(SAVE_KEY);}catch(e){}
-  if(!raw)return null;
-  var d;try{d=JSON.parse(raw);}catch(e){return null;}
-  if(!d||!Array.isArray(d.buildings)||!d.buildings.length)return null;
+  var d=null;
+  try{d=raw?JSON.parse(raw):null;}catch(e){d=null;}
+  if(!d||!Array.isArray(d.buildings)||!d.buildings.length){
+    /* main save corrupt/empty: fall back to backup, never wipe progress */
+    try{var bak=localStorage.getItem(SAVE_BACKUP_KEY);
+      d=bak?JSON.parse(bak):null;}catch(e){d=null;}
+    if(!d||!Array.isArray(d.buildings)||!d.buildings.length)return null;
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify(d));}catch(e){}
+  }
   var st=defaultState();
   ["gold","elixir","gems","dark","medals","spark","craft","revengeStacks","ores","trophies","xp","army","queue","trainT","starsWon","inventory",
    "troopLv","heroLv","spells","spellLv","spellQueue","spellT","research","campaignStars",
    "villageName","defenseLog","claimed","lastDaily","stats","guild","heroEquip","heroAbilityLv",
    "heroTraining","abilityTraining","siege","squads","siegeKinds","leagueTier","daily","superBoosts",
    "heroLevels","heroTrainingBy","heroSelected","heroPets","petLevels","petTraining",
-   "equipment","heroEquipment","bag","boosts","helpers","collections","builder","capital","storyLoot","layoutSlots","activeLayout","shieldUntil","revengeList","battleLog","guildWar","armyPresets","lastArmy","starBonus","guildChat","donation","gemBox","layoutUndo"].forEach(function(k){
+   "equipment","heroEquipment","bag","boosts","helpers","collections","builder","capital","storyLoot","layoutSlots","activeLayout","shieldUntil","revengeList","battleLog","guildWar","armyPresets","lastArmy","starBonus","guildChat","donation","gemBox","layoutUndo","festival","visitor","chest","chapterRewards"].forEach(function(k){
     if(d[k]!==undefined&&d[k]!==null)st[k]=d[k];});
   st.army=Object.assign(defaultArmy(false),st.army);
   st.troopLv=Object.assign(defaultTroopLv(),st.troopLv);

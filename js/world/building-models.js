@@ -46,9 +46,9 @@ var contactGeo=null, contactMat=null;
 function contactShadow(g,w,h,op){
   if(!contactGeo)contactGeo=new THREE.PlaneGeometry(1,1);
   if(!contactMat)contactMat=new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,
-    opacity:0.95,depthWrite:false});
+    opacity:0.78,depthWrite:false});
   var m=new THREE.Mesh(contactGeo,contactMat);
-  m.rotation.x=-Math.PI/2;m.position.y=0.025;m.scale.set(w*1.5,h*1.5,1);
+  m.rotation.x=-Math.PI/2;m.position.y=0.025;m.scale.set(w*1.32,h*1.32,1);
   m.renderOrder=1;m.userData.noTex=true;
   g.add(m);return m;
 }
@@ -1932,9 +1932,9 @@ function makeBar(color,w){
   }
   var grp=new THREE.Group();
   var bgKey="bg"+w, fgKey="fg"+w;
-  if(!barGeoCache[bgKey])barGeoCache[bgKey]=new THREE.PlaneGeometry(w+0.07,0.22);
+  if(!barGeoCache[bgKey])barGeoCache[bgKey]=new THREE.PlaneGeometry(w+0.09,0.32);
   if(!barGeoCache[fgKey]){
-    barGeoCache[fgKey]=new THREE.PlaneGeometry(w-0.05,0.1);
+    barGeoCache[fgKey]=new THREE.PlaneGeometry(w-0.05,0.18);
     barGeoCache[fgKey].translate((w-0.05)/2,0,0);
   }
   var bg=new THREE.Mesh(barGeoCache[bgKey],barBgMat);

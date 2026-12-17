@@ -11,7 +11,14 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-Progress saves in your browser (localStorage).
+Progress saves in your browser (localStorage, with a rotating backup save).
+
+**Install / offline:** the game is an installable PWA — open the hosted link on
+a phone and use the browser's "Install app / Add to Home screen" (an in-game
+install pill appears when the browser offers it). After the first load the
+village works offline; online players always get the newest build first
+(network-first service worker, `sw.js`). Mini-app wrapping notes and checklist:
+`docs/MINI-APP.md`.
 
 ## What's inside
 
@@ -39,8 +46,13 @@ js/game/            UI screens, battle logic, home sim, Builder Base, Guild Capi
 js/vendor/          three.min.js
 assets/audio/       music loops (village/battle/builder) + 14 voice lines + 40 SFX,
                     stored as base64 text (.mp3.b64) — see assets/README.md
-tools/              encode-audio.py — turn an .mp3 into .mp3.b64 for the repo
-docs/               ARCHITECTURE.md — where everything lives, how to add content
+assets/icons/       PWA icons (192/512/maskable PNG + SVG)
+manifest.webmanifest + sw.js   installable PWA, offline cache (relative paths,
+                    safe on GitHub Pages subpaths)
+tools/              encode-audio.py — turn an .mp3 into .mp3.b64 for the repo;
+                    check-pwa.py — verify manifest/icons/precache stay in sync
+docs/               ARCHITECTURE.md — where everything lives, how to add content;
+                    MULTIPLAYER.md — real-server plan; MINI-APP.md — PWA/mini-app checklist
 ```
 
 Scripts are classic (not modules) and load in a fixed order — see
@@ -79,3 +91,37 @@ Made by TeamZyro.
   bars, guild card, grouped menu rows) and one purple/gold/sakura design system
   across shop, army, heroes, bag, guild, league, story and result screens
   (`js/game/pro-ui.js` + PRO section in `css/ui.css`).
+- **Simple phone layout**: home is just ATTACK / BUILD / ARMY / MORE; shop and army
+  use tabs; coach marks teach train → Story → build; simple Settings + How to Play.
+- **Raid clarity**: deploy bar hero/spell groups with a selected-card hint pill,
+  sticky END button, hero ability HP% + low-HP pulse hint, result screen shows why
+  each star was earned, bigger HP bars and defense range rings.
+- **Battle AI**: troops unstick and retarget, healers stick to their tank, squads
+  focus one wall segment, guards spread fire and leash back to their post.
+- **Sakura Festival**: weekly challenges, a visiting gift-giver and treasure
+  chests (simulated, labelled), photo mode that hides the HUD.
+- **Economy**: no storage deadlocks up to Core Lv8, gentler late-game upgrade
+  costs, collectors hold more while you are away, daily reward from day one.
+
+## Changelog
+
+### 2026-12-17 — phone-first polish + PWA
+- Simple home layout (ATTACK / BUILD / ARMY / MORE), professional profile,
+  shop/army tabs, one coach tutorial that never covers the buttons.
+- Phone portrait fixes: HUD fits 360px, village camera fits portrait,
+  compact resource numbers (12.5k), deploy bar scroll + sticky END,
+  shop/army scroll preserved across buy/train.
+- Raid clarity: hero/spell deploy groups, selected-card hint, hero ability
+  HP% + low-HP pulse, star reasons on the result screen, bigger HP bars.
+- Battle AI: troops unstick/retarget, sticky healers, focused wall breaks,
+  guard leash/spread-fire/kite.
+- Story chapter rewards + BOSS labels, league progress, guild war scoreboard,
+  simple Settings + How to Play.
+- Sakura Festival weekly challenges, village visitor, treasure chests,
+  photo mode (simulated systems are labelled in-game).
+- Economy: gentler late-game upgrade costs, bigger collector storage,
+  daily reward claimable from day one, save backup + corrupt-save recovery,
+  welcome-back offline summary.
+- PWA: installable, offline cache, portrait standalone. PNG icons also ship
+  as `.png.b64` text; `.github/workflows/decode-icons.yml` decodes them on
+  GitHub (the push connector is UTF-8-only, same as the audio `.mp3.b64`).

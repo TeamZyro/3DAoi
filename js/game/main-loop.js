@@ -6,6 +6,7 @@
 var perfNow=0,lastT=performance.now(),fpsAcc=0,fpsN=0,fpsChecked=false,frameN=0,lastRawDt=0.016;
 var frameMsEma=16.7,renderMsEma=0,goodWindows=0,renderedFrames=0;
 var troopLodOn=false;
+var errBoxEl=null; /* cached: getElementById every frame was pure waste */
 function resize(){
   var w=window.innerWidth,h=window.innerHeight;
   renderer.setSize(w,h,false);
@@ -51,7 +52,7 @@ function animate(){
           qualityStep=Math.min(3,qualityStep+(avgDt>0.05?2:1));
           goodWindows=0;applyQuality();
         }
-        else if(avgDt<0.0185&&qualityStep>0){goodWindows++;
+        else if(avgDt<0.0185&&qualityStep>(batterySaver?2:0)){goodWindows++;
           if(goodWindows>=2){qualityStep--;goodWindows=0;applyQuality();}}
         else goodWindows=0;
         fpsAcc=0;fpsN=0;
@@ -67,10 +68,10 @@ function animate(){
     updateCameraFX(dt);
     applyCamera();
     /* birds: circling flight, flapping wings, gentle bobbing */
-    birds.forEach(function(bird,bi){
+    for(var bi=0;bi<birds.length;bi++){var bird=birds[bi];
       var u=bird.userData;
       bird.visible=qualityMode!=="low"&&!(qualityStep>=2&&bi>0)&&nightFactor<0.65;
-      if(!bird.visible)return;
+      if(!bird.visible)continue;
       var ang=u.phase+perfNow*u.speed;
       var dir=u.speed>=0?1:-1;
       bird.position.set(Math.cos(ang)*u.radius,
@@ -80,44 +81,44 @@ function animate(){
       bird.rotation.z=dir*0.22;
       var flap=Math.sin(perfNow*10.5+u.phase*4)*0.72;
       u.wingL.rotation.z=flap;u.wingR.rotation.z=-flap;
-    });
+    }
     if(daisGlowMesh&&mode==="home"){
       var dg=1.85+Math.sin(perfNow*2.4)*0.3;
       daisGlowMesh.scale.set(dg,dg,1);
       daisGlowMesh.material.opacity=0.34+Math.sin(perfNow*2.4)*0.1;
     }
     // clouds / islands drift (alternate frames when quality shed)
-    if(qualityStep<1||frameN%2===0)clouds.forEach(function(c){
+    if(qualityStep<1||frameN%2===0)for(var ci=0;ci<clouds.length;ci++){var c=clouds[ci];
       c.userData.ang+=c.userData.speed*dt;
       c.position.x=Math.cos(c.userData.ang)*c.userData.dist;
       c.position.z=Math.sin(c.userData.ang)*c.userData.dist;
       c.position.y=c.userData.y+Math.sin(perfNow*0.5+c.userData.bob)*0.45;
-    });
+    }
     // sakura petals fall; a breeze gust sweeps through every ~16s
     if(petals&&petals.visible&&(qualityStep<1||frameN%2===0)){
       var gustPhase=perfNow%16;
       var gust=gustPhase<3?Math.sin(gustPhase/3*Math.PI)*2.4:0;
-      var pos=petals.geometry.attributes.position;
-      for(var i=0;i<petalData.length;i++){
-        var y=pos.getY(i)-petalData[i].s*dt*(1+gust*0.22);
+      var pos=petals.geometry.attributes.position,pa=pos.array;
+      for(var i=0;i<petalData.length;i++){var o3=i*3;
+        var y=pa[o3+1]-petalData[i].s*dt*(1+gust*0.22);
         if(y<0.1)y=8.5;
-        pos.setY(i,y);
-        var px=pos.getX(i)+(Math.sin(perfNow*1.6+petalData[i].ph)*0.55+gust)*dt;
-        var pz=pos.getZ(i)+(Math.cos(perfNow*1.25+petalData[i].ph)*0.4+gust*0.45)*dt;
+        pa[o3+1]=y;
+        var px=pa[o3]+(Math.sin(perfNow*1.6+petalData[i].ph)*0.55+gust)*dt;
+        var pz=pa[o3+2]+(Math.cos(perfNow*1.25+petalData[i].ph)*0.4+gust*0.45)*dt;
         if(px>31)px=-31;if(px<-31)px=31;
         if(pz>31)pz=-31;if(pz<-31)pz=31;
-        pos.setX(i,px);pos.setZ(i,pz);
+        pa[o3]=px;pa[o3+2]=pz;
       }
       pos.needsUpdate=true;
     }
     // fireflies wander and blink at night
     if(fireflies&&fireflies.visible&&(qualityStep<1||frameN%2===0)){
-      var ffPos=fireflies.geometry.attributes.position;
+      var ffPos=fireflies.geometry.attributes.position,ffa=ffPos.array;
       for(var ffi2=0;ffi2<fireflyData.length;ffi2++){
-        var fd=fireflyData[ffi2];
-        ffPos.setX(ffi2,fd.x+Math.sin(perfNow*fd.sp+fd.ph)*1.6);
-        ffPos.setY(ffi2,fd.y+Math.sin(perfNow*fd.sp*1.7+fd.ph*2)*0.45);
-        ffPos.setZ(ffi2,fd.z+Math.cos(perfNow*fd.sp*0.8+fd.ph)*1.6);
+        var fd=fireflyData[ffi2],fo3=ffi2*3;
+        ffa[fo3]=fd.x+Math.sin(perfNow*fd.sp+fd.ph)*1.6;
+        ffa[fo3+1]=fd.y+Math.sin(perfNow*fd.sp*1.7+fd.ph*2)*0.45;
+        ffa[fo3+2]=fd.z+Math.cos(perfNow*fd.sp*0.8+fd.ph)*1.6;
       }
       ffPos.needsUpdate=true;
       fireflies.material.opacity=nightFactor*(0.62+0.34*Math.sin(perfNow*2.6));
@@ -126,13 +127,13 @@ function animate(){
     if(mode==="attack"){
       /* half the enemy idle anims per frame, alternating — same look,
          half the CPU in the heaviest scene */
-      enemyBuildings.forEach(function(b){
-        if(b.dead||!b.mesh)return;
-        if((frameN+b.id)%2===0)animateBuildingIdle(b,dt*2);
-      });
+      for(var ebi=0;ebi<enemyBuildings.length;ebi++){var eb2=enemyBuildings[ebi];
+        if(eb2.dead||!eb2.mesh)continue;
+        if((frameN+eb2.id)%2===0)animateBuildingIdle(eb2,dt*2);
+      }
     }
-    waterfalls.forEach(function(w){if(w.material.map)w.material.map.offset.y-=dt*0.85;});
-    waterfallFoam.forEach(function(fm){
+    for(var wi=0;wi<waterfalls.length;wi++){var w=waterfalls[wi];if(w.material.map)w.material.map.offset.y-=dt*0.85;}
+    for(var fmi=0;fmi<waterfallFoam.length;fmi++){var fm=waterfallFoam[fmi];
       if(fm.isSprite){
         fm.material.opacity=(fm.userData.baseOp||0.5)*
           (0.75+0.35*Math.sin(perfNow*2.2+fm.userData.ph));
@@ -141,7 +142,7 @@ function animate(){
         var fsc=1+Math.sin(perfNow*4.3+fm.userData.ph)*0.14;
         fm.scale.set(fsc,fsc*0.85,fsc);
       }
-    });
+    }
     if(typeof mergedCanopy!=="undefined"&&mergedCanopy){
       /* merged tree canopies sway as one gentle breeze (per-tree sway
          traded for ~20 draw calls; amplitude is centimetres) */
@@ -149,7 +150,8 @@ function animate(){
       mergedCanopy.rotation.x=Math.cos(perfNow*0.9)*0.0025;
     }
     updateSmokePoints();
-    currentBuildings().forEach(function(b){
+    var _blds=currentBuildings();
+    for(var bwi=0;bwi<_blds.length;bwi++){var b=_blds[bwi];
       if(b.water){
         b.water.material.emissiveIntensity=0.34+Math.sin(perfNow*2.4+b.id)*0.16;
         if(b.water.material.map){
@@ -157,7 +159,7 @@ function animate(){
           b.water.material.map.offset.y=(perfNow*0.035+b.id*0.13)%1;
         }
       }
-    });
+    }
     updateHomeSim(dt);
     if(mode==="attack")updateBattle(dt);
     updateFx(dt);
@@ -175,37 +177,42 @@ function animate(){
       });
       if(mode==="home"){
         /* home figures shed hair-back/cape at village zoom too */
-        var figs=campFigures.concat(villagers.map(function(v){return v.mesh;}),
-          patrolGuards.map(function(g){return g.mesh;}));
+        var figs=campFigures.slice();
+        for(var vi=0;vi<villagers.length;vi++)figs.push(villagers[vi].mesh);
+        for(var gi=0;gi<patrolGuards.length;gi++)figs.push(patrolGuards[gi].mesh);
         if(homeHero)figs.push(homeHero);
         if(homeWarden)figs.push(homeWarden);
-        figs.forEach(function(f){
-          ["hairBack","cape"].forEach(function(n){
-            var p=f.userData&&f.userData[n]||f.getObjectByName(n);
-            if(p)p.visible=!wantLod;
-          });
-        });
+        for(var fi=0;fi<figs.length;fi++){var f=figs[fi];
+          var hb=f.userData&&f.userData.hairBack||f.getObjectByName("hairBack");
+          if(hb)hb.visible=!wantLod;
+          var cp=f.userData&&f.userData.cape||f.getObjectByName("cape");
+          if(cp)cp.visible=!wantLod;
+        }
       }
       if(battle){
-        battle.troops.forEach(function(tr){
-          (tr.lodParts||[]).forEach(function(p){p.visible=!wantLod;});});
-        (battle.guards||[]).forEach(function(g){
-          (g.lodParts||[]).forEach(function(p){p.visible=!wantLod;});});
+        for(var ti=0;ti<battle.troops.length;ti++){var lp=battle.troops[ti].lodParts||[];
+          for(var li=0;li<lp.length;li++)lp[li].visible=!wantLod;}
+        var _grds=battle.guards||[];
+        for(var gj=0;gj<_grds.length;gj++){var gp=_grds[gj].lodParts||[];
+          for(var gl2=0;gl2<gp.length;gl2++)gp[gl2].visible=!wantLod;}
       }
     }
     // billboard bars
-    currentBuildings().forEach(function(b){
-      if(b.bar&&b.bar.visible)b.bar.quaternion.copy(camera.quaternion);
-      if(b.progBar&&b.progBar.visible)b.progBar.quaternion.copy(camera.quaternion);
-    });
-    if(battle)battle.troops.forEach(function(tr){if(tr.bar.visible)tr.bar.quaternion.copy(camera.quaternion);});
-    if(battle&&battle.guards)battle.guards.forEach(function(g){if(g.bar.visible)g.bar.quaternion.copy(camera.quaternion);});
+    for(var bbi=0;bbi<_blds.length;bbi++){var bb=_blds[bbi];
+      if(bb.bar&&bb.bar.visible)bb.bar.quaternion.copy(camera.quaternion);
+      if(bb.progBar&&bb.progBar.visible)bb.progBar.quaternion.copy(camera.quaternion);
+    }
+    if(battle)for(var tbi=0;tbi<battle.troops.length;tbi++){var tr2=battle.troops[tbi];
+      if(tr2.bar.visible)tr2.bar.quaternion.copy(camera.quaternion);}
+    if(battle&&battle.guards)for(var gbi=0;gbi<battle.guards.length;gbi++){var gg=battle.guards[gbi];
+      if(gg.bar.visible)gg.bar.quaternion.copy(camera.quaternion);}
     var _rt0=performance.now();
     renderer.render(scene,camera);renderedFrames++;
     renderMsEma=renderMsEma*0.9+(performance.now()-_rt0)*0.1;
-    var eb=document.getElementById("errBox");if(eb.style.display==="block")eb.style.display="none";
+    if(!errBoxEl)errBoxEl=document.getElementById("errBox");
+    if(errBoxEl&&errBoxEl.style.display==="block")errBoxEl.style.display="none";
   }catch(err){
-    var b=document.getElementById("errBox");b.style.display="block";
+    var b=errBoxEl||document.getElementById("errBox");errBoxEl=b;b.style.display="block";
     b.textContent="Oops: "+err.message;
   }
 }

@@ -100,7 +100,7 @@ var SUPER_BOOST_DAYS=3, SUPER_BOOST_MAX=2;
 var EVENT_TROOP_ORDER=["snowGolem","pumpkinImp","birthdayKnight","royalGhost","partyWizard","iceArcher"];
 var TROOP_ORDER=ELIXIR_ORDER.concat(DARK_ORDER).concat(SUPER_ORDER).concat(EVENT_TROOP_ORDER);
 function defaultArmy(starter){var a={};TROOP_ORDER.forEach(function(k){a[k]=0;});
-  if(starter!==false){a.knight=6;a.archer=6;a.golem=1;a.dragon=1;a.swordsman=4;}
+  if(starter!==false){a.knight=8;a.archer=8;}
   return a;}
 function defaultTroopLv(){var a={};ELIXIR_ORDER.concat(DARK_ORDER).concat(EVENT_TROOP_ORDER).forEach(function(k){a[k]=1;});
   ["frostMite","skeleton","ruinSkeleton","bigSkeleton","lavaPup","fireMite","golemite","bat","totemStone"].forEach(function(k){a[k]=1;});

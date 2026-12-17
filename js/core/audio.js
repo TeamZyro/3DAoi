@@ -223,7 +223,7 @@ function startMusic(){
   updateMusicTrack(); /* file music (assets/audio/music) — lazy, after gesture */
   if(musicStarted)return; musicStarted=true;
   musicTimer=setInterval(function(){
-    if(musicMuted||!AC||AC.state!=="running")return;
+    if(document.hidden||musicMuted||!AC||AC.state!=="running")return;
     updateMusicTrack(); /* cheap poll: catches every screen change */
     var bar=Math.floor(musicStep/8)%4, beat=musicStep%8;
     if(fileMusicActive){
@@ -419,9 +419,12 @@ var audioGestureDone=false;
 document.addEventListener("pointerdown",function(){
   if(audioGestureDone)return; audioGestureDone=true;
   audio(); startMusic();
-  preloadSfx(["ui-click","ui-open","ui-close","error","coin-collect",
-    "build-place","build-start","deploy-troop","cannon-fire","arrow-shoot",
-    "sword-swing","explosion-small","building-collapse","star-earn"]);
+  preloadSfx(["ui-click","ui-open","error","coin-collect"]);
+  /* defer the rest so first tap / loading stays fast on phone data */
+  var idle=window.requestIdleCallback||function(f){setTimeout(f,1800);};
+  idle(function(){preloadSfx(["ui-close","build-place","build-start",
+    "deploy-troop","cannon-fire","arrow-shoot","sword-swing",
+    "explosion-small","building-collapse","star-earn"]);});
   if(mode==="home"&&!(typeof expeditionOpen!=="undefined"&&expeditionOpen))
     setTimeout(function(){playVoice("welcome",true);},450);
 },{passive:true});

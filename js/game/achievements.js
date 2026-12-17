@@ -58,7 +58,7 @@ var ACHIEVEMENTS=[
   {id:"troph1000",name:"Sakura League Star",desc:"Reach 1,000 trophies",goal:1000,get:function(){return S.trophies;},reward:120},
   {id:"guild1",name:"Guild Friend",desc:"Request Guild troops from the Guild Hall",goal:1,
    get:function(){return Math.max(S.stats.guildRequests||0,S.guild.requests||0);},reward:40},
-  {id:"guildHall1",name:"Guild Hall",desc:"Build a Guild Hall (Core Lv 2)",goal:1,
+  {id:"guildHall1",name:"Guild Hall",desc:"Build a Guild Hall (Core Lv 3)",goal:1,
    get:function(){return S.buildings.filter(function(b){return b.type==="guildHall";}).length+
      S.inventory.filter(function(i){return i.type==="guildHall";}).length;},reward:45},
   {id:"freeze1",name:"Deep Freeze",desc:"Cast a Freeze spell in battle (Core Lv 3)",goal:1,
@@ -326,7 +326,6 @@ $("villageTag").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key
 function checkDailyReward(){
   var today=new Date().toDateString();
   if(S.lastDaily===today)return;
-  if(!S.lastDaily){S.lastDaily=today;saveGame();return;}
   setTimeout(function(){
     if(mode!=="home"||editMode||$("modalWrap").style.display==="flex"){
       setTimeout(checkDailyReward,4000);return;}
@@ -457,9 +456,11 @@ function animateBuildingIdle(b,dt){
   }
   if(b.glowMat){ /* lamps / windows / crystals glow stronger at night */
     var gu=b.glowMat.uniforms;
-    gu.uBoost.value=0.72+1.05*nightFactor;
-    gu.uSizeMul.value=0.92+0.28*nightFactor+Math.sin(perfNow*3+b.id)*0.03;
-    gu.uHeight.value=renderer.domElement.height||800;
+    if(gu&&gu.uBoost&&gu.uSizeMul&&gu.uHeight){
+      gu.uBoost.value=0.72+1.05*nightFactor;
+      gu.uSizeMul.value=0.92+0.28*nightFactor+Math.sin(perfNow*3+b.id)*0.03;
+      gu.uHeight.value=renderer.domElement.height||800;
+    }
   }
 }
 

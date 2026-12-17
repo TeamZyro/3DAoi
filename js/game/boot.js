@@ -6,10 +6,30 @@
 S=loadGame()||defaultState();
 var offlineSec=S._offlineSec||0;delete S._offlineSec;
 ensureDaily();
-setInterval(saveGame,5000);
-setInterval(function(){if(mode==="home"&&!editMode)respawnObstacle();},90000);
-document.addEventListener("visibilitychange",function(){if(document.hidden)saveGame();else{lastT=performance.now();lastInteract=performance.now();}});
+setInterval(function(){if(!document.hidden)saveGame();},5000); /* hidden: save on hide/pagehide instead */
+setInterval(function(){if(!document.hidden&&mode==="home"&&!editMode)respawnObstacle();},90000);
+/* battery saver: <=20% and not charging -> AUTO quality floor step 2
+   (resolution/shadows/particles down); charging or >30% releases it.
+   HIGH/LOW are the player's explicit choice and are never overridden. */
+if(navigator.getBattery)navigator.getBattery().then(function(bat){
+  function checkBattery(){
+    var low=!bat.charging&&bat.level<=0.2;
+    if(low&&!batterySaver){batterySaver=true;
+      if(qualityMode==="auto"&&qualityStep<2){qualityStep=2;
+        try{applyQuality();}catch(e){}}}
+    else if(batterySaver&&(bat.charging||bat.level>0.3))batterySaver=false;
+  }
+  bat.addEventListener("levelchange",checkBattery);
+  bat.addEventListener("chargingchange",checkBattery);
+  checkBattery();
+}).catch(function(){});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){saveGame();if(typeof AC!=="undefined"&&AC&&AC.state==="running")AC.suspend();}
+  else{lastT=performance.now();lastInteract=performance.now();
+    if(typeof AC!=="undefined"&&AC&&AC.state==="suspended"&&typeof musicStarted!=="undefined"&&musicStarted)AC.resume();}
+});
 window.addEventListener("beforeunload",saveGame);
+window.addEventListener("pagehide",saveGame); /* phone/mini-app kill: beforeunload is unreliable there */
 window.AoiKingdom={state:function(){return S;},save:saveGame,load:loadGame,
   enterEdit:enterEditMode,exitEdit:exitEditMode,removeAll:removeAllToTray,editMode:function(){return editMode;},
   select:function(b){selectBuilding(b);},beginDrag:beginDrag,beginDragAt:beginDragAt,
@@ -116,7 +136,7 @@ window.AoiKingdom={state:function(){return S;},save:saveGame,load:loadGame,
         var m=o.material;
         if(m&&!Array.isArray(m)){
           var mk=m.type+(m.transparent?"/t"+m.opacity:"")+
-            (m.emissive?"/e"+m.emissive.getHexString()+"x"+m.emissiveIntensity:"")+
+            (m.emissive&&m.emissive.getHexString?"/e"+m.emissive.getHexString()+"x"+m.emissiveIntensity:"")+
             (m.map?"/map":"")+(m.vertexColors?"/vc":"");
           out.byMat=out.byMat||{};out.byMat[mk]=(out.byMat[mk]||0)+1;
         }
@@ -245,7 +265,13 @@ setTimeout(function(){
   respawnObstacle();
   checkLeagueTier();
   checkDailyReward();
-  if(offlineSec>300)flashToast("Welcome back! Your collectors filled up while you were away — tap the bubbles to collect.");
+  if(offlineSec>1800){var oh=Math.floor(offlineSec/3600),om=Math.round((offlineSec%3600)/60);
+    var away=oh>0?(oh+"h "+om+"m"):(om+" min");
+    setTimeout(function(){var mw=$("modalWrap");
+      if(mw&&mw.style.display!=="none"&&mw.style.display==="flex"){flashToast("Welcome back! Away "+away+" — collectors filled, tap bubbles to collect.");return;}
+      showModal("<h2>🌸 Welcome back!</h2><p class='sub'>You were away <b>"+away+"</b>. Your collectors kept filling and builders, training and research kept working.</p><p class='sub'>Tap the bubbles over your Gold Mines and Elixir Springs to collect.</p><button class='bigBtn' onclick='hideModal()'>Collect</button>");
+    },700);
+  }else if(offlineSec>300)flashToast("Welcome back! Your collectors filled up while you were away — tap the bubbles to collect.");
   clearInterval(loadTimer);
   $("loadBar").style.width="100%";
   $("loadTip").textContent="Ready, Mrzyro!";

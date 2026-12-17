@@ -11,9 +11,9 @@ function ensureOverlays(){
     new THREE.MeshBasicMaterial({color:0xffd21c,transparent:true,opacity:0.95,side:THREE.DoubleSide,depthWrite:false}));
   selRing.rotation.x=-Math.PI/2;selRing.position.y=0.09;selRing.renderOrder=8;selRing.visible=false;scene.add(selRing);
   rangeDisc=new THREE.Mesh(new THREE.CircleGeometry(1,44),
-    new THREE.MeshBasicMaterial({color:0xff2b3a,transparent:true,opacity:0.1,depthWrite:false}));
+    new THREE.MeshBasicMaterial({color:0xff2b3a,transparent:true,opacity:0.14,depthWrite:false}));
   rangeDisc.rotation.x=-Math.PI/2;rangeDisc.position.y=0.055;rangeDisc.renderOrder=4;rangeDisc.visible=false;scene.add(rangeDisc);
-  rangeRing=new THREE.Mesh(new THREE.RingGeometry(0.97,1,52),
+  rangeRing=new THREE.Mesh(new THREE.RingGeometry(0.93,1,52),
     new THREE.MeshBasicMaterial({color:0xff2b3a,transparent:true,opacity:0.85,side:THREE.DoubleSide,depthWrite:false}));
   rangeRing.rotation.x=-Math.PI/2;rangeRing.position.y=0.07;rangeRing.renderOrder=7;rangeRing.visible=false;scene.add(rangeRing);
   var pts=[];
@@ -479,7 +479,7 @@ function buildWorld(){
     var bd=(enemyCfg&&enemyCfg.bounds)||{x0:-13.15,x1:13.15,z0:-13.15,z1:13.15};
     var zw=bd.x1-bd.x0, zd=bd.z1-bd.z0, zcx=(bd.x0+bd.x1)/2, zcz=(bd.z0+bd.z1)/2;
     var zone=new THREE.Mesh(new THREE.PlaneGeometry(zw,zd),
-      new THREE.MeshBasicMaterial({color:0xff2b3a,transparent:true,opacity:0.1,depthWrite:false}));
+      new THREE.MeshBasicMaterial({color:0xff2b3a,transparent:true,opacity:0.14,depthWrite:false}));
     zone.rotation.x=-Math.PI/2;zone.position.set(zcx,0.05,zcz);zone.renderOrder=4;worldGroup.add(zone);
     deployBorder=new THREE.Group();
     var bm=new THREE.MeshBasicMaterial({color:0xff2b3a});

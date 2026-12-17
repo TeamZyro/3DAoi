@@ -393,6 +393,19 @@ function troopMesh(kind){
     return cg;
   }
   var built=troopMeshFresh(kind);
+  /* role-colour base ring: troop type readable at phone size in a crowd.
+     Added to rig before mergeCharacter so it folds into merged buckets
+     (no extra draw call). Flying kinds skip it (ring would float). */
+  var ROLE_RING={knight:0x3b82f6,archer:0xff4fa3,golem:0x19d3c5,healer:0x7CFC9a,
+    bomber:0xff8a3c,rider:0xffd21c,wizard:0x9b5de5,giant:0x19d3c5,sapper:0xff8a3c,
+    runner:0xffd21c,swordsman:0x3b82f6,thrower:0xff4fa3,paladin:0xffe97a,
+    miner:0xb08a54,valkyrie:0xff6fae,hopper:0x7CFC9a,witch:0x5b32b8,
+    bowler:0x8a76b8,imp:0x2a1040,titan:0x19d3c5,yeti:0xbdf3ff};
+  var ringCol=ROLE_RING[kind]||(TROOPS[kind]&&TROOPS[kind].dark?0x7b2e8f:null);
+  if(ringCol&&built.userData&&built.userData.rig){
+    var rr=ctorus(built.userData.rig,0.52,0.045,0,0.07,0,ringCol,Math.PI*2,0.4,ringCol);
+    rr.rotation.x=Math.PI/2;rr.userData.noTex=true;
+  }
   mergeCharacter(built);
   built.userData={};
   built.traverse(function(o){if(o.geometry)o.geometry.userData.shared=true;});

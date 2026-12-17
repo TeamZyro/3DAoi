@@ -524,7 +524,7 @@ function deployTroop(kind,wx,wz,force,opts){
   var bar=makeBar(isHeroKind(kind)?parseInt(HEROES[kind].color.slice(1),16):
       isPetKind(kind)?parseInt(PETS[kind].color.slice(1),16):
       isSiegeKind(kind)||kind==="totemStone"?0xffb35c:0x2ee6a8,
-    isHeroKind(kind)||isSiegeKind(kind)||["golem","dragon","giant","paladin","titan","yeti","stormDragon","dragonRider","frostGolem","lavaHound","furnace","superGiant","iceHound","superYeti","superDragon","infernoDragon"].indexOf(kind)>=0?1.15:0.75);
+    isHeroKind(kind)||isSiegeKind(kind)||["golem","dragon","giant","paladin","titan","yeti","stormDragon","dragonRider","frostGolem","lavaHound","furnace","superGiant","iceHound","superYeti","superDragon","infernoDragon"].indexOf(kind)>=0?1.35:0.95);
   bar.position.set(wx,flyY?flyY+1.55:2.1,wz);
   worldGroup.add(bar);
   var newTroop={kind:kind,mesh:mesh,bar:bar,
@@ -799,7 +799,7 @@ function damageTroop(tr,dmg,src){
     setTimeout(function(){if(tr.mesh.parent)tr.mesh.parent.remove(tr.mesh);},1400);
   }
 }
-function troopPickTarget(tr){
+function troopPickTarget(tr,excludeId){
   var best=null,bestScore=1e9;
   var anyDef=enemyBuildings.some(function(b){return !b.dead&&!b.upgrading&&!!defStats(b)&&
     !(b.type==="hiddenSpike"&&!b.revealed);});
@@ -808,14 +808,16 @@ function troopPickTarget(tr){
     /* straight at the nearest wall; defenses only once walls are gone */
     var wallBest=null,wallScore=1e9;
     enemyBuildings.forEach(function(b){
-      if(b.dead||b.type!=="wall")return;
+      if(b.dead||b.type!=="wall"||b.id===excludeId)return;
       var c=buildingCenter(b),d=Math.hypot(c.x-tr.x,c.z-tr.z);
-      if(d<wallScore){wallScore=d;wallBest=b;}
+      var focus=battle?battle.troops.filter(function(o){return o!==tr&&!o.dead&&o.target===b;}).length:0;
+      var score=d+(b.maxHp?b.hp/b.maxHp:1)*1.6+((b.level||1)-1)*0.3-Math.min(focus,4)*1.8;
+      if(score<wallScore){wallScore=score;wallBest=b;}
     });
     if(wallBest)return wallBest;
   }
   enemyBuildings.forEach(function(b){
-    if(b.dead||b.type==="wall"||TYPES[b.type].deco||TYPES[b.type].trap)return;
+    if(b.dead||b.id===excludeId||b.type==="wall"||TYPES[b.type].deco||TYPES[b.type].trap)return;
     if(b.type==="hiddenSpike"&&!b.revealed)return; /* hidden until it pops up */
     if(b.upgrading)return;
     var isDef=!!defStats(b);
@@ -839,19 +841,27 @@ function troopPickTarget(tr){
   if(!best)return null;
   if((TROOPS[tr.kind]&&TROOPS[tr.kind].flying)||troopStats(tr.kind).flying)return best;
   if(tr.jumpT>0||tr.kind==="miner"||tr.kind==="superMiner"||isWallJumper(tr.kind))return best; /* hopping / burrowing troops ignore walls */
-  // wall blocking the way?
+  // wall blocking the way? If a gap lets us walk through, do not waste
+  // time hitting a wall. Otherwise pick the best break point: weak /
+  // already-damaged / already-focused walls win over a fresh full-HP wall,
+  // so the whole squad opens ONE hole instead of scratching five.
   var c=buildingCenter(best);
+  if(segmentClear(enemyOccupancy(),tr.x,tr.z,c.x,c.z,Math.min(troopRadius(tr.kind),0.34),best.id))return best;
   var dx=c.x-tr.x,dz=c.z-tr.z,len=Math.hypot(dx,dz)||1;
-  var wallBest=null,wallDist=1e9;
+  var wallBest=null,wallScore=1e9;
   enemyBuildings.forEach(function(b){
-    if(b.dead||b.type!=="wall")return;
+    if(b.dead||b.type!=="wall"||b.id===excludeId)return;
     var wc=buildingCenter(b);
     var t=((wc.x-tr.x)*dx+(wc.z-tr.z)*dz)/(len*len);
-    if(t<0.08||t>0.92)return;
+    if(t<0.05||t>0.95)return;
     var px=tr.x+dx*t,pz=tr.z+dz*t;
     var dist=Math.hypot(wc.x-px,wc.z-pz);
+    if(dist>=1.15)return;
     var dTroop=Math.hypot(wc.x-tr.x,wc.z-tr.z);
-    if(dist<0.78&&dTroop<wallDist){wallDist=dTroop;wallBest=b;}
+    var focus=battle?battle.troops.filter(function(o){return o!==tr&&!o.dead&&o.target===b;}).length:0;
+    var score=dTroop*0.9+dist*2.2+(b.maxHp?b.hp/b.maxHp:1)*3.2+
+      ((b.level||1)-1)*0.35-Math.min(focus,5)*2.6;
+    if(score<wallScore){wallScore=score;wallBest=b;}
   });
   return wallBest||best;
 }
@@ -918,7 +928,10 @@ function planTroopPath(tr){
         if(gx>=0&&gz>=0&&gx<GRID&&gz<GRID&&closed[gz*GRID+gx])reachable=true;
     if(!reachable)return;
     var wc=buildingCenter(b);
-    var score=Math.hypot(wc.x-targetC.x,wc.z-targetC.z);
+    var focus=battle?battle.troops.filter(function(o){return o!==tr&&!o.dead&&o.target===b;}).length:0;
+    var score=Math.hypot(wc.x-targetC.x,wc.z-targetC.z)*1.15+
+      Math.hypot(wc.x-tr.x,wc.z-tr.z)*0.25+(b.maxHp?b.hp/b.maxHp:1)*3.2+
+      ((b.level||1)-1)*0.35-Math.min(focus,5)*2.6;
     if(score<bestScore){bestScore=score;bestWall=b;}
   });
   if(bestWall){

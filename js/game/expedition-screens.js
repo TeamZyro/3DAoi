@@ -60,7 +60,7 @@ function openExpedition(tab){
   renderExpedition();
   clearInterval(expeditionTickTimer);
   expeditionTickTimer=setInterval(function(){
-    if(!expeditionOpen)return;
+    if(!expeditionOpen||document.hidden)return;
     tickBuilder();
     if(expeditionBattle&&!expeditionBattle.over)return;
     var active=document.activeElement;

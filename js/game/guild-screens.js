@@ -47,7 +47,7 @@ function requestGuild(type){
     flashToast(coreLevel()<2?"🔒 Guild Hall unlocks at Crystal Core Lv 2 — upgrade the Core, then build it in BUILD.":
       S.buildings.some(function(b){return b.type==="guildHall";})?
       "The Guild Hall is being built/upgraded — wait for the builder, or tap it and use Finish Now.":
-      "No Guild Hall yet! Build one in the BUILD shop (Core Lv 2), then request Guild troops here.");
+      "No Guild Hall yet! Build one in the BUILD shop (Core Lv 3), then request Guild troops here.");
     SFX.error();return false;
   }
   if(S.guild.troops.length){
@@ -386,7 +386,7 @@ function openSiegeWorkshopScreen(){
       ' · Range '+def.range+(def.flying?" · Flying":"")+(def.parked?" · Parked":"")+
       (def.wallMul?" · x"+def.wallMul+" vs walls":"")+(def.carries?" · Carries Guild troops":"")+
       '<br>Build '+siegeBuildTime(kind)+'s · '+(locked?
-        "🔒 Requires Core Lv "+def.coreReq:"Unlocked at Core Lv "+def.coreReq)+'</p></div>'+
+        "🔒 Unlocks at Core Lv "+def.coreReq:"Unlocked at Core Lv "+def.coreReq)+'</p></div>'+
       '<div style="display:flex;flex-direction:column;gap:6px;flex:none">'+
       (locked?'<button class="trainBtn" disabled>🔒 Core Lv '+def.coreReq+'</button>':
        isReady?'<button class="trainBtn" disabled>READY ✔</button>':
@@ -436,7 +436,7 @@ function openSquadBarracksScreen(){
       '<p>'+sq.desc+'<br><b>Composition:</b> '+squadCompText(id)+
       ' ('+squadTroopCount(id)+' troops)<br>Space '+squadHousing(id)+
       ' · Train '+squadTrainTime(id)+'s · '+(locked?
-        "🔒 Requires Core Lv "+sq.coreReq:"Unlocked at Core Lv "+sq.coreReq)+'</p></div>'+
+        "🔒 Unlocks at Core Lv "+sq.coreReq:"Unlocked at Core Lv "+sq.coreReq)+'</p></div>'+
       (locked?'<button class="trainBtn" disabled>🔒 Core Lv '+sq.coreReq+'</button>':
        '<button class="trainBtn" data-squad-train="'+id+'">Train Squad<br>'+
          costHtml(squadCost(id))+'</button>')+
@@ -707,7 +707,7 @@ function openBuildingScreen(type){
       html+='<div class="campRow'+(locked?" locked":"")+'"><div class="info"><b>'+t.name+
         '</b> <span class="lvlTag">LV '+st.level+'</span> <span style="color:#9fe8dd;font-weight:900">× '+(S.army[kind]||0)+
         (queued?" (+"+queued+" training)":"")+"</span><small>"+t.desc+"<br>HP "+st.hp+" · Damage "+st.dps+
-        "/s · Space "+t.housing+" · Favourite: "+t.fav+(locked?"<br>🔒 Requires Core Lv "+t.coreReq:"")+"</small></div>"+
+        "/s · Space "+t.housing+" · Favourite: "+t.fav+(locked?"<br>🔒 Unlocks at Core Lv "+t.coreReq:"")+"</small></div>"+
         (locked?'<button class="nextBtn" disabled>🔒 Core Lv '+t.coreReq+"</button>":
          '<button class="raidBtn" data-darktrain="'+kind+'">Train<br>'+costHtml(troopTrainCost(kind))+"</button>")+"</div>";
     });

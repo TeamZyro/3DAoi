@@ -46,10 +46,16 @@ showModal=function(html,cls){
   var m=$("modal");if(m)m.classList.remove("attackSheet");
 };
 
-/* BUILD: visible honest note + empty pane message. */
+/* BUILD: visible honest note + empty pane message.
+   Keep sheet scroll across re-renders (buy/train taps rebuild the body). */
+function _keepSheetScroll(fn){
+  var sh=$("sheet"),top=sh?sh.scrollTop:0;
+  fn();
+  if(sh&&top)sh.scrollTop=top;
+}
 var _renderShopPhone=renderShop;
 renderShop=function(){
-  _renderShopPhone();
+  _keepSheetScroll(_renderShopPhone);
   var body=$("sheetBody");if(!body)return;
   document.querySelectorAll(".fixPane").forEach(function(p){
     if(p.style.display!=="none"&&!p.querySelector(".card")&&!p.querySelector(".paneEmpty")){
@@ -68,7 +74,7 @@ renderShop=function(){
 /* ARMY: presets collapsed to one row, locked rows muted+collapsed. */
 var _renderArmyPhone=renderArmy;
 renderArmy=function(){
-  _renderArmyPhone();
+  _keepSheetScroll(_renderArmyPhone);
   var body=$("sheetBody");if(!body)return;
   var host=body.querySelector(".presetHost");
   if(host&&!host.querySelector(".presetToggle")){

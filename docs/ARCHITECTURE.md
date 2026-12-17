@@ -40,7 +40,10 @@ declarations are only hoisted within their own file.
 | Shop/army/HUD screens | `js/game/ui-hud.js` |
 | 3D models | `js/world/*-models.js`, `js/world/decorations.js` |
 | Textures (procedural canvas) | `js/world/scene.js` |
-| Sounds/music | `js/core/audio.js` |
+| Sounds/music | `js/core/audio.js` + `assets/audio/*.mp3.b64` |
+| Simple/pro/phone UI layers | `js/game/simple-ui.js`, `pro-ui.js`, `fix-ui.js`, `phone-ui.js`, `content-ui.js`, `raid-ui.js`, `festival-ui.js` (loaded in that order, before boot) |
+| Story / matchmaking-feel | `js/game/story-multi.js`, `js/game/polish3.js` |
+| PWA install + offline | `manifest.webmanifest`, `sw.js`, `js/core/pwa.js`, `assets/icons/` (see `docs/MINI-APP.md`) |
 | Touch, drag, camera | `js/core/input-camera.js` |
 | Styles | `css/main.css`, `css/ui.css` |
 
@@ -59,10 +62,18 @@ declarations are only hoisted within their own file.
 
 ## Assets
 
-There are no image/model files: every 3D model is built from Three.js geometry
-in `js/world/`, textures are drawn on canvas at runtime (`js/world/scene.js`),
-icons are emoji/CSS, sounds are synthesized (`js/core/audio.js`). The `assets/`
-folder is reserved for future real asset files.
+3D models are built from Three.js geometry in `js/world/` and textures are
+drawn on canvas at runtime (`js/world/scene.js`); in-game icons are emoji/CSS.
+Audio is real files: 3 music loops, 14 voice lines and 40 SFX in
+`assets/audio/`, stored as base64 text (`.mp3.b64`) so they survive text-only
+push tools — see `assets/README.md`. PWA icons live in `assets/icons/`.
+
+## PWA / offline
+
+`sw.js` precaches the app shell (every CSS/JS file `index.html` references)
+with relative URLs, network-first online and cache fallback offline; audio
+caches on demand. After adding/renaming a script, update `PRECACHE` in
+`sw.js`, bump `CACHE_VERSION`, and run `python3 tools/check-pwa.py`.
 
 ## Run locally
 

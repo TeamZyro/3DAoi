@@ -6,7 +6,7 @@
 function upgradeCost(b){
   var t=TYPES[b.type];var c={};
   if(b.type==="core"){c.gold=CORE_UPGRADE_COST[b.level]||6000;return c;}
-  c[t.upRes]=Math.round(t.upBase*Math.pow(1.9,b.level-1)/5)*5;return c;
+  c[t.upRes]=Math.round(t.upBase*Math.pow(1.75,b.level-1)/5)*5;return c;
 }
 function upgradeTime(b){
   if(b.type==="core")return CORE_UPGRADE_TIME[b.level]||300;

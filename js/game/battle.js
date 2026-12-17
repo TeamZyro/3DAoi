@@ -559,6 +559,9 @@ function beginBattle(meta,opts){
   if(!isTest)playVoice("battle-start",true);
 }
 function renderDeployBar(popKind){
+  /* keep horizontal scroll: rebuilding innerHTML resets it, so a player who
+     scrolled right to spells/heroes got thrown back to the first card */
+  var _db=$("deployBar"),_scroll=_db?_db.scrollLeft:0;
   if(battle&&battle.meta&&battle.meta.kind==="defenseTest"){
     var aiLeft=battle.aiQueue?battle.aiQueue.length:0;
     $("deployBar").innerHTML=
@@ -624,6 +627,7 @@ function renderDeployBar(popKind){
   html+='<button id="endBattleBtn">END</button>';
   $("deployBar").innerHTML=html;
   $("deployBar").className=(html.match(/troopCard/g)||[]).length>10?"compact":"";
+  if(_scroll)$("deployBar").scrollLeft=_scroll;
   Array.prototype.forEach.call($("deployBar").querySelectorAll("[data-troop]"),function(btn){
     btn.addEventListener("click",function(){
       selectedTroop=btn.getAttribute("data-troop");renderDeployBar();SFX.tap();

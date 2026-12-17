@@ -7,14 +7,14 @@ var S=null, mode="home", enemyIdx=0, enemyBuildings=[], enemyCfg=null;
 var battle=null, placing=null, moving=null, selectedId=null, selectedTroop=null;
 var editMode=false, editSnapshot=null, trayPlacing=null, selectedRow=null, dragState=null;
 var moveSession=null, buildingPops=[];
-var tutorialStep=0, muted=false, musicMuted=false, voiceMuted=false, uid=1, qualityMode="auto", qualityStep=0, maxParticles=220;
+var tutorialStep=0, muted=false, musicMuted=false, voiceMuted=false, uid=1, qualityMode="auto", qualityStep=0, maxParticles=220, batterySaver=false;
 var themeMode="auto", nightFactor=0, nightTarget=0; /* day | night | auto (by clock) */
 var TUTORIAL=[
   "Step 1/5 · COLLECT: Tap the bubble on a Gold Mine or Elixir Spring to collect gold and elixir!",
   "Step 2/5 · BUILD: Tap BUILD and place a new building on a green spot. Tip: press and hold any building to move it, or tap ✋ EDIT to redesign your village.",
   "Step 3/5 · TRAIN: Tap ARMY and train a troop. You can also brew spells and do Lab research there.",
-  "Step 4/5 · ATTACK: Tap ATTACK, then RAID a Campaign village. Deploy outside the red line and use the Queen's ✦ CRYSTAL NOVA!",
-  "Step 5/5 · UPGRADE: Tap the Crystal Core (or any building) and choose Upgrade. Core Lv 2 unlocks the Sakura Mortar and Sky Cannon!"
+  "Step 4/5 · ATTACK: Tap ATTACK, then play Story Level 1. Deploy outside the red line and use the Queen's ✦ CRYSTAL NOVA!",
+  "Step 5/5 · UPGRADE: Tap the Crystal Core (or any building) and choose Upgrade. Core Lv 2 unlocks the Crystal Lab, Spell Forge, Sakura Mortar and Sky Cannon — see MORE → Roadmap!"
 ];
 function mkBuilding(type,x,z,level){
   var t=TYPES[type];
@@ -29,17 +29,14 @@ function defaultState(){
   uid=1;
   var b=[];
   function add(t,x,z,l){b.push(mkBuilding(t,x,z,l||1));}
+  /* Level-by-level start: only the basics. Everything else is bought /
+     built by the player as the Crystal Core levels up (see Roadmap). */
   add("core",20,20,1);
-  add("cannon",15,13); add("tower",27,13);
-  add("goldMine",9,20); add("elixirCol",33,20);
-  add("goldStore",9,27); add("elixirStore",33,27);
-  add("barracks",17,33); add("camp",25,33); add("hut",7,33);
-  add("lab",11,33); add("spellForge",21,33);
-  add("bomb",21,15);
-  /* Sakura Mortar / Sky Cannon / Spring / Crystal Trap unlock at Crystal Core Lv 2 */
-  // wall ring around core with two gates (tiles 16..27)
-  for(var x=16;x<=27;x++){ if(x!==21&&x!==22){add("wall",x,16);add("wall",x,27);} }
-  for(var z=17;z<=26;z++){ add("wall",16,z); add("wall",27,z); }
+  add("goldMine",14,20); add("elixirCol",27,20);
+  add("barracks",17,29); add("camp",24,29);
+  // a few starter walls in front of the Core — buy more in BUILD
+  for(var x=17;x<=24;x++){ if(x!==20&&x!==21)add("wall",x,16); }
+  add("wall",17,17);add("wall",24,17);
   // sakura groves in the corners + edges
   add("tree",2,2);add("tree",5,3);add("tree",2,6);add("tree",7,2);add("tree",3,10);add("tree",9,5);
   add("tree",37,2);add("tree",41,4);add("tree",35,5);add("tree",40,8);add("tree",33,2);
@@ -62,12 +59,12 @@ function defaultState(){
   add("lamp",13,21);add("lamp",30,21);add("fence",17,9);add("fence",18,9);
   add("fence",34,35);add("fence",35,35);add("rock",11,16);add("rock",32,27);
   add("tree",21,5);add("tree",8,12);add("tree",35,12);add("flower",36,39);
-  return {villageName:"Aoi Kingdom",gold:1900,elixir:1900,gems:60,dark:0,medals:0,spark:0,ores:{petal:0,moon:0,star:0},trophies:120,xp:0,
+  return {villageName:"Aoi Kingdom",gold:900,elixir:900,gems:60,dark:0,medals:0,spark:0,ores:{petal:0,moon:0,star:0},trophies:0,xp:0,
     craft:{active:null,crafting:null,craftT:0,craftDur:0,swapReadyAt:0},revengeStacks:0,
     buildings:b, army:defaultArmy(), queue:[], trainT:0, starsWon:{},
     inventory:[], troopLv:defaultTroopLv(), heroLv:1,
-    spells:{bolt:2,heal:1,rage:1}, spellLv:defaultSpellLv(), spellQueue:[], spellT:0, research:null,
-    campaignStars:{}, storyLoot:{}, layoutSlots:[null,null,null], activeLayout:0,
+    spells:{}, spellLv:defaultSpellLv(), spellQueue:[], spellT:0, research:null,
+    campaignStars:{}, chapterRewards:{}, storyLoot:{}, layoutSlots:[null,null,null], activeLayout:0,
     shieldUntil:0, revengeList:[], battleLog:[], guildWar:null,
     armyPresets:[null,null,null], lastArmy:null, starBonus:{day:"",stars:0,claimed:false},
     guildChat:[], donation:{readyAt:0,pendingUntil:0,requests:0},
@@ -75,7 +72,7 @@ function defaultState(){
     defenseLog:[], claimed:{}, lastDaily:"",
     guild:{troops:[],type:"mixed",readyAt:0,requests:0},
     heroEquip:"blade", heroAbilityLv:1, heroTraining:null, abilityTraining:null,
-    heroLevels:defaultHeroLevels(), heroTrainingBy:{}, heroSelected:["hero","king","prince","warden"],
+    heroLevels:defaultHeroLevels(), heroTrainingBy:{}, heroSelected:["hero"],
     heroPets:{}, petLevels:defaultPetLevels(), petTraining:{},
     equipment:defaultEquipment(), heroEquipment:defaultHeroEquipment(),
     siege:{ready:0,readyKind:null,queue:0,queueKind:null,t:0,dur:0,levels:{}}, squads:{counts:{},queue:[],t:0}, siegeKinds:{}, leagueTier:0, daily:null, superBoosts:{},
@@ -123,8 +120,8 @@ function guardianMulFor(list){
 }
 function buildingOf(type){return S.buildings.filter(function(b){return b.type===type&&!b.upgrading;})[0]||null;}
 function collectorCap(b,cl){
-  if(TYPES[b.type].prod==="dark")return 120+90*(b.level-1)+40*Math.max(0,(cl||coreLevel())-3);
-  return 350+250*(b.level-1)+80*((cl||coreLevel())-1);
+  if(TYPES[b.type].prod==="dark")return 200+150*(b.level-1)+70*Math.max(0,(cl||coreLevel())-3);
+  return 600+450*(b.level-1)+150*((cl||coreLevel())-1);
 }
 function campUnitCapacity(b){return 30+8*b.level;} /* Lv1=38: starter army uses 28, room to train in tutorial */
 function campCapacity(){

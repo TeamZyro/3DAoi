@@ -8,7 +8,10 @@ var worldGroup=new THREE.Group(); scene.add(worldGroup);
 var fxGroup=new THREE.Group(); scene.add(fxGroup);
 var clouds=[], petals=null, petalData=[], birds=[], scatterDetail=[], scatterFar=[];
 function grassTexture(){
-  var S=2048,c=document.createElement("canvas");c.width=c.height=S;
+  /* 2048 grass is ~22MB with mips: LOW quality / software GL gets
+     1024 (5.5MB), default keeps the crisp painted board */
+  var S=(qualityMode==="low"||(typeof liteGL!=="undefined"&&liteGL))?1024:2048;
+  var c=document.createElement("canvas");c.width=c.height=S;
   var g=c.getContext("2d"), cell=S/GRID;
   /* clean strategy-board grass: rich two-tone checker, soft painted variation */
   for(var x=0;x<GRID;x++)for(var z=0;z<GRID;z++){
@@ -107,7 +110,7 @@ function grassTexture(){
   g.strokeRect(cell*0.88,cell*0.88,S-cell*1.76,S-cell*1.76);
   var tex=new THREE.CanvasTexture(c);
   tex.colorSpace=THREE.SRGBColorSpace;
-  tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  tex.anisotropy=Math.min(qualityMode==="low"?2:8,renderer.capabilities.getMaxAnisotropy());
   tex.generateMipmaps=true;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;
   return tex;
 }
@@ -134,9 +137,9 @@ function buildIsland(){
   /* chunky two-tier stone rim = game-board frame */
   [[0,-GRID/2+0.28,GRID+0.35,0.56],[0,GRID/2-0.28,GRID+0.35,0.56],
    [-GRID/2+0.28,0,0.56,GRID+0.35],[GRID/2-0.28,0,0.56,GRID+0.35]].forEach(function(r){
-    var trim=new THREE.Mesh(new THREE.BoxGeometry(r[2],0.3,r[3]),texturedMat(mat(0x9a86b8),"stone"));
+    var trim=new THREE.Mesh(new THREE.BoxGeometry(r[2],0.3,r[3]),texturedMat(mat(0xb7a3d9),"stone"));
     trim.position.set(r[0],0.08,r[1]);trim.receiveShadow=true;trim.castShadow=true;islandGroup.add(trim);
-    var cap=new THREE.Mesh(new THREE.BoxGeometry(r[2],0.13,r[3]+0.14),texturedMat(mat(0xcbb8e8),"stone"));
+    var cap=new THREE.Mesh(new THREE.BoxGeometry(r[2],0.13,r[3]+0.14),texturedMat(mat(0xe6d9ff),"stone"));
     cap.position.set(r[0],0.28,r[1]);cap.receiveShadow=true;islandGroup.add(cap);
   });
   /* corner posts with gold ball finials */
@@ -175,7 +178,7 @@ function buildIsland(){
     var bx=(side===0?t*GRID:side===1?GRID/2-0.85:side===2?t*GRID:-GRID/2+0.85);
     var bz=(side===0?-GRID/2+0.85:side===1?t*GRID:side===2?GRID/2-0.85:t*GRID);
     if(i%3===2){
-      var bush=sph(islandGroup,0.34+Math.random()*0.14,bx,0.26,bz,i%2?0x37b58a:0x2fa67e,0.78);
+      var bush=sph(islandGroup,0.34+Math.random()*0.14,bx,0.26,bz,i%2?0x22c55e:0x159947,0.78);
       bush.castShadow=true;
     }else{
       var s=new THREE.Mesh(new THREE.DodecahedronGeometry(0.3+Math.random()*0.3),
@@ -206,7 +209,7 @@ function buildIsland(){
   }
   var tufts=new THREE.InstancedMesh(tuftGeo,
     new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,flatShading:true}),260);
-  var tuftCols=[new THREE.Color(0x4cb96a),new THREE.Color(0x63cc7e),new THREE.Color(0x41ac60),new THREE.Color(0x82dc96)];
+  var tuftCols=[new THREE.Color(0x3fae5a),new THREE.Color(0x5cc873),new THREE.Color(0x2f9e4f),new THREE.Color(0x7ed491)];
   while(placed<260&&guard++<5000){
     var tx=(Math.random()-0.5)*42,tz=(Math.random()-0.5)*42;
     if(!scatterOK(tx,tz))continue;

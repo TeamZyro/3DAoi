@@ -75,7 +75,7 @@ openEnemySelect=function(){
   var match=$("atkMatch"),story=$("atkStory"),practice=$("atkPractice");
   match.classList.add("choicePrimary");
   var row=document.createElement("div");row.className="choiceRow";
-  match.parentNode.insertBefore(row,match.nextSibling);
+  if(match.parentNode)match.parentNode.insertBefore(row,match.nextSibling);
   if(story)row.appendChild(story);
   if(practice)row.appendChild(practice);
   var ghost=$("atkClose");if(ghost)ghost.remove();

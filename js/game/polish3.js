@@ -265,8 +265,8 @@ var _startStory=startStory, _startMatchAttack=startMatchAttack;
 startStory=function(i){
   confirmAttack(STORY_LEVELS[i][0],function(){_startStory(i);},openStoryMap);
 };
-startMatchAttack=function(o){
-  confirmAttack(o.name,function(){_startMatchAttack(o);},openMatchmaking);
+startMatchAttack=function(o,isWar){
+  confirmAttack(o.name,function(){_startMatchAttack(o,isWar);},openMatchmaking);
 };
 /* remember the army that marched (for Repeat Last Army) */
 var _beginBattle=beginBattle;
@@ -484,7 +484,7 @@ renderEditTools=function(){
 };
 
 /* ================= 4) guild chat + donations (simulated) ================= */
-var GUILD_MEMBERS=["PetalFox","CrystalSam","MoonArcher","StormPip","LotusQueen","EmberKnight"];
+var GUILD_CHAT_NAMES=["PetalFox","CrystalSam","MoonArcher","StormPip","LotusQueen","EmberKnight"];
 var GUILD_LINES=[
   "Nice defense yesterday! Your Frost Tower placement is evil ❄",
   "Donating Archers, who needs troops?",
@@ -502,7 +502,7 @@ function seedGuildChat(){
   if(S.guildChat.length)return;
   var now=Date.now();
   for(var i=0;i<5;i++){
-    S.guildChat.push({who:GUILD_MEMBERS[i%GUILD_MEMBERS.length],
+    S.guildChat.push({who:GUILD_CHAT_NAMES[i%GUILD_CHAT_NAMES.length],
       text:GUILD_LINES[(i*3+coreLevel())%GUILD_LINES.length],
       when:now-(5-i)*37*60000,sim:true});
   }
@@ -549,7 +549,7 @@ function checkDonation(){
     S.guild.troops.push(k);added.push(k);
   }
   seedGuildChat();
-  S.guildChat.push({who:GUILD_MEMBERS[Math.floor(Math.random()*GUILD_MEMBERS.length)],
+  S.guildChat.push({who:GUILD_CHAT_NAMES[Math.floor(Math.random()*GUILD_CHAT_NAMES.length)],
     text:"Donated "+added.length+" troops ✔ Good luck in your raid!",
     when:Date.now(),sim:true});
   S.guildChat=S.guildChat.slice(-40);
@@ -586,7 +586,7 @@ function openGuildChat(){
     if(!v)return;
     S.guildChat.push({who:S.villageName||"You",text:v,when:Date.now(),sim:false});
     /* simulated reply */
-    S.guildChat.push({who:GUILD_MEMBERS[Math.floor(Math.random()*GUILD_MEMBERS.length)],
+    S.guildChat.push({who:GUILD_CHAT_NAMES[Math.floor(Math.random()*GUILD_CHAT_NAMES.length)],
       text:GUILD_LINES[Math.floor(Math.random()*GUILD_LINES.length)],
       when:Date.now()+1000,sim:true});
     S.guildChat=S.guildChat.slice(-40);

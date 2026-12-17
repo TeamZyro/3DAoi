@@ -24,7 +24,7 @@
     28%{transform:translateX(-50%) scale(1)}82%{opacity:1}
     100%{transform:translateX(-50%) translateY(-12px);opacity:0}}
   .dmgNum{position:fixed;z-index:44;pointer-events:none;font-weight:900;color:#fff;
-    text-shadow:0 2px 0 rgba(90,10,0,.85),0 3px 7px rgba(0,0,0,.55);transform:translate(-50%,-50%);
+    text-shadow:0 2px 0 rgba(60,5,40,.95),2px 0 0 rgba(60,5,40,.7),-2px 0 0 rgba(60,5,40,.7),0 4px 9px rgba(0,0,0,.6);letter-spacing:.02em;transform:translate(-50%,-50%);
     animation:dmgFloat .85s ease-out both;white-space:nowrap}
   @keyframes dmgFloat{0%{opacity:0;margin-top:8px}18%{opacity:1}100%{opacity:0;margin-top:-46px}}
   .troopCard .cnt.pop{animation:cntPop .38s cubic-bezier(.2,1.8,.4,1)}
@@ -713,3 +713,94 @@ html,body{max-width:100vw;overflow-x:hidden}
   #attackBtn{font-size:16px}
   #homeBar .sideBtn{font-size:13.5px}
 }
+
+.helpGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.helpGrid div{background:rgba(255,255,255,.06);border-radius:12px;padding:12px;text-align:left;font-size:22px}
+.helpGrid b{display:block;font-size:15px;margin:4px 0}
+.helpGrid small{display:block;font-size:12px;opacity:.85;line-height:1.35}
+.chapterRewards{background:rgba(255,210,28,.08);border:1px solid rgba(255,210,28,.35);border-radius:12px;padding:10px;margin:8px 0;text-align:left}
+.bossBtn{background:linear-gradient(180deg,#ff9d2e,#e85d04)!important}
+.warScoreBig{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:17px;background:rgba(255,255,255,.06);border-radius:12px;padding:12px;margin:8px 0}
+.warScoreBig small{width:100%;text-align:center;opacity:.85}
+
+/* Battle deploy bar: END always reachable (sticky right) even when many
+   troop/spell cards overflow a 360px phone; fade hints more cards left. */
+#endBattleBtn{position:sticky;right:0;z-index:3;
+  box-shadow:-14px 0 14px -6px rgba(10,6,30,.75),0 4px 0 rgba(60,10,10,.6)}
+#deployBar{scroll-padding-right:64px}
+
+/* raid clarity (phone) */
+#deployBar{scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+#deployBar .troopCard{scroll-snap-align:center;min-width:56px;min-height:64px}
+#deployBar .troopCard.sel{outline:3px solid #ffd21c;outline-offset:1px}
+.deploySep{flex:0 0 auto;align-self:center;writing-mode:vertical-rl;font-size:10px;font-weight:900;letter-spacing:1px;color:#ffe9a8;background:rgba(32,20,68,.85);border:1.5px solid rgba(255,233,168,.5);border-radius:10px;padding:8px 3px}
+#selectedPill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 104px);z-index:23;display:none;background:rgba(24,14,54,.92);color:#fff;border:2px solid #ffd21c;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#heroAbilityBar button{min-height:52px;font-size:13px}
+#starReasons{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:2px 0 8px}
+#starReasons span{font-size:11.5px;font-weight:800;border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.08);color:#b9a8dd}
+#starReasons span.got{background:rgba(255,210,28,.18);color:#ffd76e}
+.lootRows .lootBox{min-width:76px}
+
+/* ===== A11Y + COACH CLEAR OF HOME BAR (phone portrait) ===== */
+/* home bar = 60px buttons + 8px bottom pad + safe-area; coach sits
+   84px above safe-area so ATTACK/ARMY/BUILD/MORE stay tappable, and
+   width leaves the right zoom stack (44px + gaps) uncovered. */
+#coachMark{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 84px)!important;
+  left:calc(50% - 30px);max-width:min(560px,calc(100vw - 76px));z-index:25}
+#coachMark span{line-height:1.35}
+#coachMark #coachSkip{opacity:1;color:#e6dcff;text-decoration:underline}
+/* toast: same clearance, readable, never under home bar */
+#toast{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 84px)!important;
+  max-width:min(560px,calc(100vw - 76px));left:calc(50% - 30px);transform:translateX(-50%)}
+#toastText{font-size:14px;line-height:1.4;color:#fff}
+.tutTag{color:#241243;background:#ffd76e}
+/* contrast: dim text lifted, small text floor */
+:root{--pro-dim:#ddd2ff}
+.card p,.trainRow p,.enemyCard p,.campRow small,#modal .sub{font-size:13px}
+.moreItem small,.resBar .cap{color:#e6dcff}
+button:disabled{opacity:.55;filter:grayscale(.4)}
+/* clear pressed + keyboard focus states */
+button:active{filter:brightness(1.18)}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffd76e;outline-offset:2px}
+.fixTab.sel,.presetToggle[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--pro-gold)}
+@media (prefers-reduced-motion:reduce){.coachGlow{animation:none}}
+/* festival / visitor / chest / photo */
+.eventBanner{position:fixed;top:calc(env(safe-area-inset-top,0px) + 104px);left:50%;transform:translateX(-50%);z-index:40;display:flex;gap:2px;align-items:center;background:linear-gradient(90deg,#7a2d5e,#b03a7a);border:2px solid #ffd1e8;border-radius:999px;padding:2px 4px 2px 12px;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:92vw}
+.eventBanner button{background:none;border:0;color:#fff;font-weight:800;font-size:14px;min-height:44px;cursor:pointer;white-space:nowrap}
+#festX{width:44px;font-size:16px}
+.eventChip{position:fixed;left:10px;z-index:40}
+.visitorChip{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
+.chestChip{bottom:calc(env(safe-area-inset-bottom,0px) + 204px)}
+.eventChip button{background:linear-gradient(90deg,#5b3a8e,#7a4fb0);color:#fff;border:2px solid #ffd76a;border-radius:999px;padding:10px 14px;font-weight:800;font-size:13px;min-height:48px;max-width:76vw;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+body.photoMode #hudTop,body.photoMode #homeBar,body.photoMode .eventBanner,body.photoMode .eventChip,body.photoMode #coachMark,body.photoMode #zoomBox,body.photoMode #sideBtns{display:none!important}
+#photoExit{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);left:50%;transform:translateX(-50%);z-index:90;background:rgba(20,12,40,.75);color:#fff;border:2px solid #ffd76a;border-radius:999px;padding:12px 20px;font-weight:800;font-size:15px;min-height:52px;cursor:pointer}
+
+/* hero ability auto-hint pulse (raid-ui heroHintCheck) */
+#heroAbilityBtn.abilityHint,.heroAbilityBtn2.abilityHint{
+  animation:abilityHintPulse .45s ease-in-out infinite alternate!important;
+  outline:3px solid #fff;outline-offset:2px}
+@keyframes abilityHintPulse{from{transform:scale(1);filter:brightness(1)}
+  to{transform:scale(1.09);filter:brightness(1.35)}}
+@media (prefers-reduced-motion:reduce){
+  #heroAbilityBtn.abilityHint,.heroAbilityBtn2.abilityHint{animation:none!important}}
+
+/* final polish: name ideas, layout share, battle log detail */
+.nameSuggest{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px;font-size:12px;color:var(--pro-dim,#ddd2ff)}
+.nameChip{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid #6b4fa1;background:#2c1c52;color:#fff;font-size:13px}
+.nameChip:active{filter:brightness(1.25)}
+.shareLbl{display:block;text-align:left;font-size:12px;font-weight:700;margin:12px 0 4px;color:var(--pro-dim,#ddd2ff)}
+.shareBox{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #6b4fa1;background:#1d1238;color:#fff;padding:10px;font-size:12px;word-break:break-all}
+.logSummary{margin:4px 0 8px}
+.logRow{cursor:pointer}
+.logDetail{margin-top:6px;padding:8px;border-radius:10px;background:rgba(0,0,0,.25);font-size:12px}
+.logDetail span{display:block;line-height:1.5}
+.logDetail small{display:block;margin-top:4px;color:var(--pro-dim,#ddd2ff)}
+
+/* progression roadmap */
+.roadNext{background:rgba(255,210,28,.14);border:1px solid rgba(255,210,28,.45);border-radius:14px;padding:10px 12px;margin:8px 0;text-align:left;font-size:14px}
+.roadRow{display:flex;gap:10px;align-items:center;text-align:left;padding:9px 10px;margin:6px 0;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.roadRow.now{border-color:#ffd21c;background:rgba(255,210,28,.12)}
+.roadRow.locked{opacity:.72}
+.roadLv{min-width:52px;text-align:center;font-weight:800;font-size:13px}
+.roadBody{font-size:14px}.roadBody small{font-size:12px;opacity:.9;line-height:1.35}
+.moreItem.moreLocked{opacity:.62;filter:grayscale(.5)}
