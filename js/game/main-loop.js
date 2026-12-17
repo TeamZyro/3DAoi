@@ -43,16 +43,24 @@ function animate(){
     // Idle 30fps cap and hidden/lite frames never count as "slow", and
     // quality steps back up after sustained smooth windows.
     if(qualityMode==="auto"&&!liteGL&&lastRawDt>0){fpsAcc+=Math.min(0.1,lastRawDt);fpsN++;
-      if(fpsAcc>=5){
+      if(fpsAcc>=2.5){
         var avgDt=fpsAcc/Math.max(1,fpsN);
-        if(avgDt>0.034&&qualityStep<3){qualityStep++;goodWindows=0;applyQuality();}
-        else if(avgDt<0.019&&qualityStep>0){goodWindows++;
-          if(goodWindows>=3){qualityStep--;goodWindows=0;applyQuality();}}
+        if(avgDt>0.03&&qualityStep<3){
+          /* severe lag: jump two steps so relief lands in seconds, not
+             after several windows of slideshow */
+          qualityStep=Math.min(3,qualityStep+(avgDt>0.05?2:1));
+          goodWindows=0;applyQuality();
+        }
+        else if(avgDt<0.0185&&qualityStep>0){goodWindows++;
+          if(goodWindows>=2){qualityStep--;goodWindows=0;applyQuality();}}
         else goodWindows=0;
         fpsAcc=0;fpsN=0;
       }
     }
-    frameN++; if(frameN%240===0)renderer.shadowMap.needsUpdate=true;
+    frameN++;
+    /* shadow map is static between layout changes (build/batch/move/death
+       set needsUpdate themselves) — no periodic full shadow re-render,
+       which was a visible hitch every ~4s on phones */
     applyTheme(lastRawDt,false);
     updateScatterLOD();
     if(shake>0)shake=Math.max(0,shake-dt*1.6);
@@ -78,15 +86,15 @@ function animate(){
       daisGlowMesh.scale.set(dg,dg,1);
       daisGlowMesh.material.opacity=0.34+Math.sin(perfNow*2.4)*0.1;
     }
-    // clouds / islands drift
-    clouds.forEach(function(c){
+    // clouds / islands drift (alternate frames when quality shed)
+    if(qualityStep<1||frameN%2===0)clouds.forEach(function(c){
       c.userData.ang+=c.userData.speed*dt;
       c.position.x=Math.cos(c.userData.ang)*c.userData.dist;
       c.position.z=Math.sin(c.userData.ang)*c.userData.dist;
       c.position.y=c.userData.y+Math.sin(perfNow*0.5+c.userData.bob)*0.45;
     });
     // sakura petals fall; a breeze gust sweeps through every ~16s
-    if(petals&&petals.visible){
+    if(petals&&petals.visible&&(qualityStep<1||frameN%2===0)){
       var gustPhase=perfNow%16;
       var gust=gustPhase<3?Math.sin(gustPhase/3*Math.PI)*2.4:0;
       var pos=petals.geometry.attributes.position;
@@ -103,7 +111,7 @@ function animate(){
       pos.needsUpdate=true;
     }
     // fireflies wander and blink at night
-    if(fireflies&&fireflies.visible){
+    if(fireflies&&fireflies.visible&&(qualityStep<1||frameN%2===0)){
       var ffPos=fireflies.geometry.attributes.position;
       for(var ffi2=0;ffi2<fireflyData.length;ffi2++){
         var fd=fireflyData[ffi2];
@@ -116,9 +124,11 @@ function animate(){
     }
     // enemy village idle in attack too (banners, bubbles, guards, glows)
     if(mode==="attack"){
+      /* half the enemy idle anims per frame, alternating — same look,
+         half the CPU in the heaviest scene */
       enemyBuildings.forEach(function(b){
         if(b.dead||!b.mesh)return;
-        animateBuildingIdle(b,dt);
+        if((frameN+b.id)%2===0)animateBuildingIdle(b,dt*2);
       });
     }
     waterfalls.forEach(function(w){if(w.material.map)w.material.map.offset.y-=dt*0.85;});
@@ -132,6 +142,12 @@ function animate(){
         fm.scale.set(fsc,fsc*0.85,fsc);
       }
     });
+    if(typeof mergedCanopy!=="undefined"&&mergedCanopy){
+      /* merged tree canopies sway as one gentle breeze (per-tree sway
+         traded for ~20 draw calls; amplitude is centimetres) */
+      mergedCanopy.rotation.z=Math.sin(perfNow*1.1)*0.0035;
+      mergedCanopy.rotation.x=Math.cos(perfNow*0.9)*0.0025;
+    }
     updateSmokePoints();
     currentBuildings().forEach(function(b){
       if(b.water){
@@ -148,9 +164,28 @@ function animate(){
     updateBlobShadows();
     /* raid LOD: at battle zoom troops are ~30px tall — hair-back and
        cape meshes hide (silhouette unchanged), zooming in restores */
-    var wantLod=mode==="attack"&&camDist>=38;
+    var wantLod=camDist>=(mode==="attack"?38:36);
     if(wantLod!==troopLodOn){
       troopLodOn=wantLod;
+      /* small animated extras (banners/flags/ripples) are sub-pixel at
+         village zoom: hide them there, restore on zoom-in */
+      worldGroup.traverse(function(o){
+        if(o.name==="aBanner"||o.name==="aFlag"||o.name==="aRipple")
+          o.visible=!wantLod;
+      });
+      if(mode==="home"){
+        /* home figures shed hair-back/cape at village zoom too */
+        var figs=campFigures.concat(villagers.map(function(v){return v.mesh;}),
+          patrolGuards.map(function(g){return g.mesh;}));
+        if(homeHero)figs.push(homeHero);
+        if(homeWarden)figs.push(homeWarden);
+        figs.forEach(function(f){
+          ["hairBack","cape"].forEach(function(n){
+            var p=f.userData&&f.userData[n]||f.getObjectByName(n);
+            if(p)p.visible=!wantLod;
+          });
+        });
+      }
       if(battle){
         battle.troops.forEach(function(tr){
           (tr.lodParts||[]).forEach(function(p){p.visible=!wantLod;});});

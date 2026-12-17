@@ -21,24 +21,33 @@ function ensureParticleMesh(){
   fxGroup.add(particleMesh);
   return particleMesh;
 }
+var particlePool=[];
 function burst(x,y,z,color,n,speed,up,opts){
   opts=opts||{};
-  var count=Math.min(n||12,Math.max(0,maxParticles-particles.length));
+  /* quality-scaled counts: shed density before the hard cap bites */
+  var want=n||12;
+  if(qualityMode==="low"||qualityStep>=2)want=Math.ceil(want*0.55);
+  else if(qualityStep===1)want=Math.ceil(want*0.8);
+  var count=Math.min(want,Math.max(0,maxParticles-particles.length));
   if(count<=0)return;
   ensureParticleMesh();
   _pColor.setHex(color);
   for(var i=0;i<count;i++){
     var a=Math.random()*Math.PI*2, sp=(speed||2.4)*(0.4+Math.random()*0.8);
     var size=(opts.size||1)*(0.7+Math.random()*0.8);
-    particles.push({
-      x:x+(Math.random()-0.5)*(opts.spread||0),
-      y:y+(Math.random()-0.5)*(opts.spreadY||0),
-      z:z+(Math.random()-0.5)*(opts.spread||0),
-      vx:Math.cos(a)*sp+(opts.vx||0),vy:(up||3)*(0.5+Math.random()),
-      vz:Math.sin(a)*sp+(opts.vz||0),life:(opts.life||0.55)+Math.random()*0.45,t:0,
-      spin:Math.random()*9,rx:0,ry:0,grav:opts.grav==null?9:opts.grav,
-      grow:opts.grow||0,size:size,drag:opts.drag||0,
-      r:_pColor.r,g:_pColor.g,b:_pColor.b});
+    /* pooled particle objects: zero allocation in battle bursts */
+    var p=particlePool.pop()||{};
+    p.x=x+(Math.random()-0.5)*(opts.spread||0);
+    p.y=y+(Math.random()-0.5)*(opts.spreadY||0);
+    p.z=z+(Math.random()-0.5)*(opts.spread||0);
+    p.vx=Math.cos(a)*sp+(opts.vx||0);p.vy=(up||3)*(0.5+Math.random());
+    p.vz=Math.sin(a)*sp+(opts.vz||0);
+    p.life=(opts.life||0.55)+Math.random()*0.45;p.t=0;
+    p.spin=Math.random()*9;p.rx=0;p.ry=0;
+    p.grav=opts.grav==null?9:opts.grav;
+    p.grow=opts.grow||0;p.size=size;p.drag=opts.drag||0;
+    p.r=_pColor.r;p.g=_pColor.g;p.b=_pColor.b;
+    particles.push(p);
   }
 }
 function dustBurst(x,z,n,big){
@@ -124,7 +133,8 @@ function updateFx(dt){
     var pm=ensureParticleMesh();
     for(var i=particles.length-1;i>=0;i--){
       var p=particles[i];p.t+=dt;
-      if(p.t>=p.life){particles[i]=particles[particles.length-1];particles.pop();continue;}
+      if(p.t>=p.life){particles[i]=particles[particles.length-1];particles.pop();
+        if(particlePool.length<PARTICLE_CAP)particlePool.push(p);continue;}
       p.vy-=p.grav*dt;
       if(p.drag){var dr=Math.max(0,1-p.drag*dt);p.vx*=dr;p.vz*=dr;}
       p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
@@ -293,6 +303,7 @@ function makeBolt(x,z,big){
   return grp;
 }
 function makeArc(from,to){
+  if(bolts.length>22)return;
   var grp=new THREE.Group(), pts=[from.clone()];
   for(var i=1;i<4;i++){
     var k=i/4;
@@ -308,6 +319,7 @@ function makeArc(from,to){
   bolts.push({grp:grp,t:0,life:0.22});
 }
 function makeBeam(from,to,color){
+  if(bolts.length>22)return;
   var grp=new THREE.Group();
   grp.add(boltSegment(from,to,0.075,color));
   grp.add(boltSegment(from,to,0.032,0xffffff));

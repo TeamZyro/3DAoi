@@ -199,11 +199,12 @@ function bucketParams(m){
   /* coarse roughness/metalness steps: specular differences below this are
      invisible at phone size, and it collapses dozens of near-identical
      character/building materials into one bucket */
-  var ladder=[0.15,0.3,0.45,0.75,0.9],rv=m.roughness==null?0.8:m.roughness,rough=0.75;
-  for(var i=0;i<ladder.length;i++)
-    if(Math.abs(rv-ladder[i])<=Math.abs(rv-rough))rough=ladder[i];
-  var metal=m.metalness||0;
-  metal=metal<0.1?0:metal<0.35?0.25:0.6;
+  /* perf overhaul: two roughness / two metalness steps only. At phone
+     size the specular difference is invisible, but it halves the bucket
+     count on characters (21-29 meshes -> ~12) and buildings alike. */
+  var rv=m.roughness==null?0.8:m.roughness;
+  var rough=rv<0.55?0.35:0.82;
+  var metal=(m.metalness||0)<0.18?0:0.5;
   return {rough:rough,metal:metal};
 }
 function isGlowMat(m){
@@ -223,7 +224,7 @@ function bucketKey(m){
     return ["std",m.map?m.map.uuid:"-",m.emissiveMap?m.emissiveMap.uuid:"-",
       m.bumpMap?1:0,m.transparent?1:0,m.opacity,m.depthWrite?1:0,m.side,m.blending,
       m.flatShading?1:0,p.rough,p.metal,m.emissive.getHex(),
-      Math.round((m.emissiveIntensity||0)*100)/100,m.alphaTest||0].join("|");
+      Math.round((m.emissiveIntensity||0)*2)/2,m.alphaTest||0].join("|");
   }
   if(m.isMeshBasicMaterial){
     return ["basic",m.map?m.map.uuid:"-",m.transparent?1:0,m.opacity,
@@ -1846,6 +1847,20 @@ function buildModelFresh(b){
       mergeStatic(root,[b.crystal,b.flame,b.flag].filter(function(x){return x&&x!==root;}),{ao:0});
   });
   shadeRemaining(g,{ao:0});
+  /* perf: 1x1 things (walls, lamps, fences, traps, small deco) keep only
+     their baked contact shadow — real shadow casting is reserved for
+     large buildings/trees, which is where it actually reads on screen */
+  if(t.w<=1&&t.h<=1)g.traverse(function(o){if(o.isMesh)o.castShadow=false;});
+  else g.traverse(function(o){
+    /* small detail meshes (studs, rings, banners...) don't cast: only
+       meshes with real height/footprint contribute a readable shadow */
+    if(!o.isMesh||!o.castShadow||!o.geometry)return;
+    if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+    var bb=o.geometry.boundingBox;
+    var bh=(bb.max.y-bb.min.y)*Math.abs(o.scale.y);
+    var bw=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z);
+    if(bh<0.85&&bw<1.5)o.castShadow=false;
+  });
   convertGlowsToPoints(g,b);
   g.traverse(function(o){if(o.geometry)o.geometry.userData.shared=true;});
   return g;

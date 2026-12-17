@@ -6,7 +6,7 @@
 var islandGroup=new THREE.Group(); scene.add(islandGroup);
 var worldGroup=new THREE.Group(); scene.add(worldGroup);
 var fxGroup=new THREE.Group(); scene.add(fxGroup);
-var clouds=[], petals=null, petalData=[], birds=[], scatterDetail=[];
+var clouds=[], petals=null, petalData=[], birds=[], scatterDetail=[], scatterFar=[];
 function grassTexture(){
   var S=2048,c=document.createElement("canvas");c.width=c.height=S;
   var g=c.getContext("2d"), cell=S/GRID;
@@ -220,7 +220,7 @@ function buildIsland(){
   }
   tufts.count=placed;tufts.instanceMatrix.needsUpdate=true;
   if(tufts.instanceColor)tufts.instanceColor.needsUpdate=true;
-  islandGroup.add(tufts);
+  islandGroup.add(tufts);scatterFar.push(tufts);
   var flGeo=new THREE.SphereGeometry(0.085,8,6);flGeo.translate(0,0.17,0);
   var flowers=new THREE.InstancedMesh(flGeo,
     new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.7,flatShading:true}),170);
@@ -238,7 +238,7 @@ function buildIsland(){
   }
   flowers.count=placed;flowers.instanceMatrix.needsUpdate=true;
   if(flowers.instanceColor)flowers.instanceColor.needsUpdate=true;
-  islandGroup.add(flowers);
+  islandGroup.add(flowers);scatterFar.push(flowers);
   /* pebbles + worn dirt patches: two instanced draw calls, shed on low quality */
   var pebbles=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.1),
     new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,flatShading:true}),90);

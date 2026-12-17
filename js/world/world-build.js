@@ -114,6 +114,7 @@ function afterLayoutChange(movedIds){
 /* ---------- world build ---------- */
 var deployBorder=null, highlight=null, ghost=null;
 function clearWorld(){
+  mergedGlow=null;mergedGlowSources=[];mergedCanopy=null;mergedCanopySources=[];
   worldGroup.traverse(function(o){
     if(o.geometry&&!o.geometry.userData.shared)o.geometry.dispose();
     if(o.isPoints&&o.name==="aGlowPoints"&&o.material)o.material.dispose();
@@ -268,9 +269,107 @@ function buildStaticBatches(){
     worldGroup.add(grp);
     staticBatches.push({group:grp,buildings:list,extras:extras});
   });
+  mergeGlowPoints();
+  mergeCanopies();
+}
+/* Perf: every building's glow Points (19-35 draw calls) become ONE Points
+   draw call at world positions. Originals are hidden, not removed;
+   unbatchBuilding restores them so a moved building never leaves a ghost
+   glow behind. Night boost is driven from animateBuildingIdle via any
+   building's glowMat — the merged material is shared into that slot. */
+var mergedGlow=null, mergedGlowSources=[];
+function mergeGlowPoints(){
+  unmergeGlowPoints();
+  var sources=[];
+  worldGroup.traverse(function(o){
+    if(o.isPoints&&o.name==="aGlowPoints"&&o.visible!==false){
+      /* skip glows inside hidden (batched-away) building meshes */
+      var n=o,hidden=false;
+      while(n&&n!==worldGroup){if(n.visible===false){hidden=true;break;}n=n.parent;}
+      if(!hidden)sources.push(o);
+    }
+  });
+  if(sources.length<2)return;
+  worldGroup.updateMatrixWorld(true);
+  var total=0;
+  sources.forEach(function(o){total+=o.geometry.attributes.position.count;});
+  var pos=new Float32Array(total*3),col=new Float32Array(total*3),
+      dat=new Float32Array(total*2),v=new THREE.Vector3(),sc=new THREE.Vector3();
+  var w=0;
+  sources.forEach(function(o){
+    var p=o.geometry.attributes.position,c=o.geometry.attributes.color,
+        d=o.geometry.attributes.aData;
+    o.getWorldScale(sc);
+    for(var i=0;i<p.count;i++){
+      v.fromBufferAttribute(p,i);o.localToWorld(v);
+      pos[w*3]=v.x;pos[w*3+1]=v.y;pos[w*3+2]=v.z;
+      col[w*3]=c.getX(i);col[w*3+1]=c.getY(i);col[w*3+2]=c.getZ(i);
+      dat[w*2]=d.getX(i)*Math.abs(sc.x);dat[w*2+1]=d.getY(i);
+      w++;
+    }
+    o.visible=false;
+  });
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  geo.setAttribute("color",new THREE.BufferAttribute(col,3));
+  geo.setAttribute("aData",new THREE.BufferAttribute(dat,2));
+  var mat=sources[0].material.clone();
+  mergedGlow=new THREE.Points(geo,mat);
+  mergedGlow.name="aGlowMerged";mergedGlow.frustumCulled=false;
+  mergedGlow.renderOrder=3;
+  worldGroup.add(mergedGlow);
+  mergedGlowSources=sources;
+  /* drive the merged material from the usual per-building update */
+  currentBuildings().forEach(function(b){if(b.glowMat)b.glowMat=mat;});
+}
+function unmergeGlowPoints(){
+  if(mergedGlow){
+    if(mergedGlow.parent)mergedGlow.parent.remove(mergedGlow);
+    mergedGlow.geometry.dispose();mergedGlow.material.dispose();
+    mergedGlow=null;
+  }
+  mergedGlowSources.forEach(function(o){o.visible=true;});
+  mergedGlowSources=[];
+}
+var mergedCanopy=null, mergedCanopySources=[];
+function mergeCanopies(){
+  unmergeCanopies();
+  var sources=[];
+  worldGroup.traverse(function(o){
+    if(o.name!=="aCanopy")return;
+    var n=o,hidden=false;
+    while(n&&n!==worldGroup){if(n.visible===false){hidden=true;break;}n=n.parent;}
+    if(!hidden)sources.push(o);
+  });
+  if(sources.length<3)return;
+  worldGroup.updateMatrixWorld(true);
+  var grp=new THREE.Group(),p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();
+  sources.forEach(function(o){
+    var clone=o.clone(true);
+    o.getWorldPosition(p);o.getWorldQuaternion(q);o.getWorldScale(sc);
+    clone.position.copy(p);clone.quaternion.copy(q);clone.scale.copy(sc);
+    clone.visible=true;clone.name="";
+    grp.add(clone);
+    o.visible=false;
+  });
+  mergeStatic(grp,null,{strength:0});
+  grp.traverse(function(o){if(o.isMesh){o.updateMatrix();o.matrixAutoUpdate=false;}});
+  worldGroup.add(grp);
+  mergedCanopy=grp;mergedCanopySources=sources;
+}
+function unmergeCanopies(){
+  if(mergedCanopy){
+    if(mergedCanopy.parent)mergedCanopy.parent.remove(mergedCanopy);
+    mergedCanopy.traverse(function(o){if(o.isMesh&&o.geometry)o.geometry.dispose();});
+    mergedCanopy=null;
+  }
+  mergedCanopySources.forEach(function(o){o.visible=true;});
+  mergedCanopySources=[];
 }
 function unbatchBuilding(b){
   if(!b||!b.batched)return;
+  unmergeGlowPoints(); /* glow returns to per-building points: no ghosts */
+  unmergeCanopies();
   for(var i=0;i<staticBatches.length;i++){
     var batch=staticBatches[i];
     if(batch.buildings.indexOf(b)<0)continue;
@@ -396,6 +495,7 @@ function buildWorld(){
     mergeStatic(deployBorder,null,{strength:0});
   }
   buildStaticBatches();
+  if(typeof troopLodOn!=="undefined")troopLodOn=null; /* re-apply LOD to fresh meshes */
 }
 /* two guards patrol the roads/plaza so the village feels watched over */
 function spawnPatrolGuards(){

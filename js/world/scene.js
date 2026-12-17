@@ -41,8 +41,8 @@ function applyCamera(){
 var hemi=new THREE.HemisphereLight(0xd6efff,0x3f8f57,0.78); scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xfff0d2,2.9);
 sun.position.set(24,38,14); sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left=-31;sun.shadow.camera.right=31;sun.shadow.camera.top=31;sun.shadow.camera.bottom=-31;
+sun.shadow.mapSize.set(768,768);
+sun.shadow.camera.left=-27;sun.shadow.camera.right=27;sun.shadow.camera.top=27;sun.shadow.camera.bottom=-27;
 sun.shadow.camera.far=130; sun.shadow.bias=-0.0006;
 scene.add(sun);
 var rim=new THREE.DirectionalLight(0xffc2da,0.5); rim.position.set(-16,10,-18); scene.add(rim);

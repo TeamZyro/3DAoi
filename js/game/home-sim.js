@@ -497,6 +497,7 @@ function updateHomeSim(dt){
       }
     }
       campFigures.forEach(function(f,i){
+      if((frameN+i)%2===1&&Math.abs(f.position.x-camTarget.x)+Math.abs(f.position.z-camTarget.z)>30)return;
       var bobAmp=f.userData.hover?0.16:f.userData.perched?0.025:0.04;
       f.position.y=(f.userData.baseY||0)+Math.abs(Math.sin(perfNow*2.2+f.userData.ph))*bobAmp;
       if(f.userData.shadow)f.userData.shadow.position.y=(-f.position.y+0.04)/f.scale.y;

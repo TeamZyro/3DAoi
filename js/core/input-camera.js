@@ -587,7 +587,7 @@ $("settingsBtn").addEventListener("click",function(){
   $("musicBtn").addEventListener("click",function(){musicMuted=!musicMuted;this.textContent=musicMuted?"OFF — Turn on":"ON — Mute";saveGame();updateMusicTrack();if(!musicMuted){audio();startMusic();SFX.tap();}});
   $("voiceBtn").addEventListener("click",function(){voiceMuted=!voiceMuted;this.textContent=voiceMuted?"OFF — Turn on":"ON — Mute";saveGame();if(!voiceMuted){audio();playVoice("welcome",true);}});
   function qualityNote(){var n=$("qualityNote");if(n)n.textContent=
-    qualityMode==="auto"?"AUTO: full sharp picture; effects step down automatically if it lags. Recommended.":
+    qualityMode==="auto"?"AUTO: sharp when smooth; resolution and effects step down automatically if it lags, and step back up when it recovers. Recommended.":
     qualityMode==="high"?"HIGH: sharpest and prettiest, for fast phones.":
     "LOW: smoothest on slow phones, picture a little softer.";}
   qualityNote();
@@ -628,10 +628,11 @@ function isSoftwareGPU(){
   return softwareGPU;
 }
 function applyQuality(){
-  // Clarity first: AUTO/HIGH always render at full device resolution (cap 2).
-  // If frames run slow, AUTO sheds effects (shadows/particles/petals) before
-  // ever touching resolution, and resolution never drops below a sharp 1.5.
-  var dpr=window.devicePixelRatio||1, pr, shadows=true, shadowSize=2048;
+  // Perf overhaul: on a lagging phone, resolution is the biggest GPU cost
+  // (fill rate), so AUTO sheds it FIRST in steps 2 -> 1.5 -> 1.25 -> 1,
+  // with shadows/particles stepping down alongside. It recovers step by
+  // step after sustained smooth windows. HIGH stays sharp, LOW stays fast.
+  var dpr=window.devicePixelRatio||1, pr, shadows=true, shadowSize=1024;
   if(qualityMode==="auto"&&isSoftwareGPU()){
     liteGL=true;
     renderer.setPixelRatio(0.55);
@@ -641,12 +642,12 @@ function applyQuality(){
     if(fireflies)fireflies.visible=false;
     maxParticles=90;resize();return;
   }
-  if(qualityMode==="high"){pr=Math.min(dpr,2);maxParticles=260;shadowSize=2048;}
-  else if(qualityMode==="low"){pr=1;shadows=false;maxParticles=90;}
-  else if(qualityStep===0){pr=Math.min(dpr,2);maxParticles=220;shadowSize=1024;}
-  else if(qualityStep===1){pr=Math.min(dpr,2);maxParticles=140;shadowSize=1024;}
-  else if(qualityStep===2){pr=Math.min(dpr,2);shadows=false;maxParticles=90;}
-  else{pr=Math.max(1.5,Math.min(dpr,1.75));shadows=false;maxParticles=70;}
+  if(qualityMode==="high"){pr=Math.min(dpr,2);maxParticles=260;shadowSize=1024;}
+  else if(qualityMode==="low"){pr=1;shadows=false;maxParticles=80;}
+  else if(qualityStep===0){pr=Math.min(dpr,2);maxParticles=220;shadowSize=768;}
+  else if(qualityStep===1){pr=Math.min(dpr,1.5);maxParticles=150;shadowSize=512;}
+  else if(qualityStep===2){pr=Math.min(dpr,1.25);shadows=false;maxParticles=100;shadowSize=512;}
+  else{pr=1;shadows=false;maxParticles=70;shadowSize=512;}
   renderer.setPixelRatio(pr);
   if(renderer.shadowMap.enabled!==shadows){
     renderer.shadowMap.enabled=shadows;
@@ -664,12 +665,21 @@ function applyQuality(){
   updateScatterLOD();
   resize();
 }
-var scatterLODShown=null;
+var scatterLODShown=null, scatterFarShown=null;
 function updateScatterLOD(){
-  var show=qualityMode!=="low"&&qualityStep<2&&camDist<78;
-  if(scatterLODShown===show)return;
-  scatterLODShown=show;
-  scatterDetail.forEach(function(m){m.visible=show;});
+  /* distance culling tiers: pebbles/dirt vanish first when zoomed out
+     (sub-pixel there), grass tufts/flowers only on low quality steps.
+     Frustum culling already skips off-camera meshes every frame. */
+  var show=qualityMode!=="low"&&qualityStep<2&&camDist<58;
+  if(scatterLODShown!==show){
+    scatterLODShown=show;
+    scatterDetail.forEach(function(m){m.visible=show;});
+  }
+  var showFar=qualityMode!=="low"&&qualityStep<3;
+  if(scatterFarShown!==showFar){
+    scatterFarShown=showFar;
+    scatterFar.forEach(function(m){m.visible=showFar;});
+  }
 }
 function perfSnapshot(){
   var info=renderer.info;

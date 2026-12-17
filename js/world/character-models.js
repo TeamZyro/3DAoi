@@ -411,6 +411,9 @@ function mergeCharacter(g){
      freeze their matrices; the blob shadow is repositioned on deploy */
   g.traverse(function(o){
     if(o.isMesh&&o.name!=="blobShadow"){o.updateMatrix();o.matrixAutoUpdate=false;}
+    /* perf: characters use blob shadows; real shadow casting by ~20
+       articulated figures was most of the shadow-map cost in raids */
+    if(o.isMesh)o.castShadow=false;
   });
 }
 function troopMeshFresh(kind){
