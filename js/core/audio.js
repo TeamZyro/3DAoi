@@ -113,15 +113,127 @@ var SFX={
     tone(f,0.09,"sine",0.022,f*1.35,0,"music");tone(f*1.18,0.11,"sine",0.02,f*0.92,0.13,"music");}
 };
 
+/* ================= SFX FILES =================
+   Real sound-effect assets in assets/audio/sfx/*.mp3.b64 (base64 text,
+   decoded with fetchAudioArrayBuffer below). Existing SFX.<method>() call
+   sites are routed to file sounds via SFX_METHOD_MAP; while a file is
+   still loading (or if it fails) the original synthesized sound plays,
+   so nothing is ever silent or broken. Throttled per sound + a cap on
+   concurrent sounds so battles don't turn into noise soup. */
+var SFX_NAMES=["ui-click","ui-open","ui-close","error","coin-collect",
+  "elixir-collect","gem-collect","build-place","build-start","build-complete",
+  "upgrade-complete","train-complete","deploy-troop","sword-swing","sword-hit",
+  "arrow-shoot","arrow-hit","cannon-fire","cannon-hit","mortar-fire",
+  "explosion-small","explosion-big","building-collapse","wall-break",
+  "dragon-roar","dragon-fire","lightning","freeze","heal","rage","jump-spell",
+  "poison","trap-trigger","spring-launch","hero-ability","star-earn",
+  "victory-sting","defeat-sting","chest-open","level-up"];
+var SFX_FILES={};
+SFX_NAMES.forEach(function(n){SFX_FILES[n]="assets/audio/sfx/"+n+".mp3.b64";});
+/* synth method -> [file sound, volume, min ms between plays] */
+var SFX_METHOD_MAP={
+  tap:["ui-click",0.7,50], select:["ui-open",0.7,80],
+  pickup:["ui-open",0.75,100], drop:["ui-close",0.75,100],
+  error:["error",0.8,180], coin:["coin-collect",0.85,90],
+  hammer:["build-start",0.9,350], place:["build-place",0.9,120],
+  train:["train-complete",0.85,200], deploy:["deploy-troop",0.85,120],
+  deployKnight:["deploy-troop",0.85,150], deployArcher:["deploy-troop",0.8,150],
+  deployGolem:["deploy-troop",0.95,200], deployDragon:["dragon-roar",0.9,600],
+  cannon:["cannon-fire",0.9,140], arrow:["arrow-shoot",0.55,90],
+  crossbow:["arrow-shoot",0.5,90], slash:["sword-swing",0.65,110],
+  hurt:["sword-hit",0.6,140], bolt:["lightning",0.45,160],
+  zap:["lightning",0.5,160], spikeZap:["lightning",0.45,160],
+  storm:["lightning",0.6,200], lightning:["lightning",0.95,300],
+  boom:["explosion-small",0.9,180], scatter:["explosion-small",0.8,180],
+  ricochet:["cannon-hit",0.75,160], siege:["explosion-big",0.9,400],
+  quakeSfx:["explosion-big",0.95,500], collapse:["building-collapse",0.9,300],
+  breath:["dragon-fire",0.75,350], flame:["dragon-fire",0.65,300],
+  inferno:["dragon-fire",0.6,300], freeze:["freeze",0.85,300],
+  freezeSfx:["freeze",0.85,300], iceBlockSfx:["freeze",0.85,300],
+  snowSfx:["freeze",0.7,300], healSfx:["heal",0.8,250],
+  rageSfx:["rage",0.85,300], angrySfx:["rage",0.9,300],
+  jumpSfx:["jump-spell",0.85,250], poisonSfx:["poison",0.8,300],
+  hero:["hero-ability",0.85,300], heroicSfx:["hero-ability",0.9,300],
+  star:["star-earn",0.9,300], win:["victory-sting",0.9,600],
+  league:["victory-sting",0.9,600], lose:["defeat-sting",0.85,600],
+  achievement:["level-up",0.85,400], craftDone:["level-up",0.8,400],
+  dailyClaim:["chest-open",0.9,400], guild:["chest-open",0.8,400],
+  tornado:["spring-launch",0.6,400], bell:["trap-trigger",0.8,300],
+  spikes:["trap-trigger",0.75,250], skeleton:["trap-trigger",0.65,250],
+  birthdaySfx:["explosion-small",0.85,300]
+};
+var SFX_VOLUME=0.9, SFX_MAX_CONCURRENT=8;
+var sfxBuffers={}, sfxLoading={}, sfxFailed={}, sfxLastAt={}, sfxActive=0, sfxLog=[];
+function loadSfxBuffer(name){
+  if(sfxBuffers[name]||sfxLoading[name]||sfxFailed[name]||!SFX_FILES[name])return;
+  var ac=audio(); if(!ac||typeof fetch!=="function"){sfxFailed[name]=true;return;}
+  sfxLoading[name]=true;
+  fetchAudioArrayBuffer(SFX_FILES[name]).then(function(buf){
+    return new Promise(function(res,rej){
+      var p=ac.decodeAudioData(buf,res,rej);
+      if(p&&p.then)p.then(res,rej);
+    });
+  }).then(function(decoded){
+    sfxBuffers[name]=decoded; sfxLoading[name]=false;
+  }).catch(function(){ sfxLoading[name]=false; sfxFailed[name]=true; });
+}
+/* returns "played" | "throttled" | "unavailable" (caller may synth-fallback) */
+function playSfxFile(name,vol,minGap){
+  if(muted||!SFX_FILES[name])return "unavailable";
+  var now=Date.now();
+  if(now-(sfxLastAt[name]||0)<(minGap||70))return "throttled";
+  if(sfxActive>=SFX_MAX_CONCURRENT)return "throttled";
+  if(!sfxBuffers[name]){loadSfxBuffer(name);return "unavailable";}
+  var ac=audio(); if(!ac)return "unavailable";
+  try{
+    var src=ac.createBufferSource(); src.buffer=sfxBuffers[name];
+    var g=ac.createGain(); g.gain.value=(vol==null?SFX_VOLUME:vol);
+    src.connect(g); g.connect(masterGain||ac.destination);
+    sfxActive++; sfxLastAt[name]=now;
+    src.onended=function(){sfxActive=Math.max(0,sfxActive-1);};
+    src.start();
+    sfxLog.push(name); if(sfxLog.length>60)sfxLog.shift();
+    return "played";
+  }catch(e){ return "unavailable"; }
+}
+/* public: play a file SFX by name; true if it actually played */
+function playSfx(name,vol){
+  return playSfxFile(name,vol,70)==="played";
+}
+function preloadSfx(names){
+  (names||SFX_NAMES).forEach(loadSfxBuffer);
+}
+/* route existing synth call sites to file sounds (synth = fallback) */
+if(!SFX.freezeSfx)SFX.freezeSfx=SFX.freeze;
+Object.keys(SFX_METHOD_MAP).forEach(function(method){
+  var orig=SFX[method]; if(!orig)return;
+  var spec=SFX_METHOD_MAP[method];
+  SFX[method]=function(){
+    if(playSfxFile(spec[0],spec[1],spec[2])==="unavailable")
+      return orig.apply(this,arguments);
+  };
+});
+
 /* gentle background music loop (synthesized, starts on first tap) */
 var musicStarted=false, musicStep=0, musicTimer=null;
 var MUSIC_CHORDS=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
 var MUSIC_MELODY=[523.3,587.3,659.3,784,659.3,587.3,523.3,440,493.9,587.3,659.3,587.3,523.3,0,440,0];
 function startMusic(){
-  if(musicStarted)return; var ac=audio(); if(!ac)return; musicStarted=true;
+  var ac=audio(); if(!ac)return;
+  updateMusicTrack(); /* file music (assets/audio/music) — lazy, after gesture */
+  if(musicStarted)return; musicStarted=true;
   musicTimer=setInterval(function(){
     if(musicMuted||!AC||AC.state!=="running")return;
+    updateMusicTrack(); /* cheap poll: catches every screen change */
     var bar=Math.floor(musicStep/8)%4, beat=musicStep%8;
+    if(fileMusicActive){
+      /* real track is playing: keep only village ambience on top */
+      if(mode==="home"&&musicStep%8===4){
+        if(nightFactor>0.55){if(Math.random()<0.5)SFX.cricket();}
+        else if(Math.random()<0.34)SFX.chirp();
+      }
+      musicStep++;return;
+    }
     if(mode==="attack"&&battle&&!battle.over){
       /* battle drums: deep pulse + sharp off-beats, village melody rests */
       if(beat%2===0)SFX.drum(false);
@@ -143,3 +255,186 @@ function startMusic(){
   },265);
 }
 
+
+/* ================= MUSIC FILES + VOICE LINES =================
+   Real audio assets in assets/audio/ (relative paths — GitHub Pages safe).
+   Stored as base64 text (.mp3.b64, see tools/encode-audio.py) so every
+   repo file is plain UTF-8 text; decoded back to exact MP3 bytes here.
+   Music: WebAudio buffer loops (gapless) with crossfade; if a file cannot
+   load, the synthesized loop above keeps playing as fallback.
+   Voice: one line at a time, lazy-loaded, throttled so deploys don't spam. */
+var MUSIC_FILES={
+  village:"assets/audio/music/village-theme.mp3.b64",
+  battle:"assets/audio/music/battle-theme.mp3.b64",
+  builder:"assets/audio/music/builder-theme.mp3.b64"
+};
+/* fetch a .mp3.b64 text file -> Promise<ArrayBuffer> of the MP3 bytes */
+function fetchAudioArrayBuffer(url){
+  return fetch(url).then(function(r){
+    if(!r.ok)throw new Error("http "+r.status); return r.text();
+  }).then(function(text){
+    var bin=atob(text.replace(/\s+/g,""));
+    var bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return bytes.buffer;
+  });
+}
+var MUSIC_VOLUME=0.42, VOICE_VOLUME=0.95;
+var fileMusicActive=false;      /* true while a file track is audible */
+var musicTrackWanted=null;      /* village | battle | builder */
+var musicBuffers={}, musicLoading={}, musicFailed={};
+var musicVoices={};             /* track -> {src,gain} currently sounding */
+var musicStartedAt=0;
+function desiredMusicTrack(){
+  if(typeof expeditionOpen!=="undefined"&&expeditionOpen)
+    return expeditionTab==="builder"?"builder":"village";
+  if(mode==="attack")return "battle";
+  return "village";
+}
+function loadMusicBuffer(track){
+  if(musicBuffers[track]||musicLoading[track]||musicFailed[track])return;
+  var ac=audio(); if(!ac||typeof fetch!=="function"){musicFailed[track]=true;return;}
+  musicLoading[track]=true;
+  fetchAudioArrayBuffer(MUSIC_FILES[track]).then(function(buf){
+    return new Promise(function(res,rej){
+      var p=ac.decodeAudioData(buf,res,rej);
+      if(p&&p.then)p.then(res,rej);
+    });
+  }).then(function(decoded){
+    musicBuffers[track]=decoded; musicLoading[track]=false;
+    updateMusicTrack();
+  }).catch(function(){ musicLoading[track]=false; musicFailed[track]=true; });
+}
+function fadeMusicVoice(track,to,dur,stopAfter){
+  var v=musicVoices[track]; if(!v||!AC)return;
+  var t=AC.currentTime;
+  try{
+    v.gain.gain.cancelScheduledValues(t);
+    v.gain.gain.setValueAtTime(v.gain.gain.value,t);
+    v.gain.gain.linearRampToValueAtTime(to,t+dur);
+    if(stopAfter){v.src.stop(t+dur+0.05);delete musicVoices[track];}
+  }catch(e){}
+}
+function updateMusicTrack(){
+  if(!AC)return; /* no gesture yet — startMusic() calls us after one */
+  var want=musicMuted?null:desiredMusicTrack();
+  musicTrackWanted=want;
+  Object.keys(musicVoices).forEach(function(track){
+    if(track!==want)fadeMusicVoice(track,0,0.9,true);
+  });
+  if(!want){fileMusicActive=false;return;}
+  if(musicFailed[want]){fileMusicActive=false;return;} /* synth fallback */
+  if(!musicBuffers[want]){loadMusicBuffer(want);return;}
+  if(AC.state!=="running")return;
+  if(!musicVoices[want]){
+    var src=AC.createBufferSource(); src.buffer=musicBuffers[want]; src.loop=true;
+    var g=AC.createGain(); g.gain.value=0;
+    src.connect(g); g.connect(masterGain||AC.destination); src.start();
+    musicVoices[want]={src:src,gain:g};
+    musicStartedAt=Date.now();
+  }
+  fadeMusicVoice(want,MUSIC_VOLUME,1.1,false);
+  fileMusicActive=true;
+}
+
+/* ---- voice lines ---- */
+var VOICE_FILES={
+  "queen-deploy":"assets/audio/voice/queen-deploy.mp3.b64",
+  "queen-ability":"assets/audio/voice/queen-ability.mp3.b64",
+  "king-deploy":"assets/audio/voice/king-deploy.mp3.b64",
+  "king-ability":"assets/audio/voice/king-ability.mp3.b64",
+  "warden-deploy":"assets/audio/voice/warden-deploy.mp3.b64",
+  "champion-deploy":"assets/audio/voice/champion-deploy.mp3.b64",
+  "prince-deploy":"assets/audio/voice/prince-deploy.mp3.b64",
+  "duke-deploy":"assets/audio/voice/duke-deploy.mp3.b64",
+  "knight-deploy":"assets/audio/voice/knight-deploy.mp3.b64",
+  "archer-deploy":"assets/audio/voice/archer-deploy.mp3.b64",
+  "battle-start":"assets/audio/voice/battle-start.mp3.b64",
+  "victory":"assets/audio/voice/victory.mp3.b64",
+  "defeat":"assets/audio/voice/defeat.mp3.b64",
+  "welcome":"assets/audio/voice/welcome.mp3.b64"
+};
+var HERO_VOICE={hero:"queen-deploy",king:"king-deploy",warden:"warden-deploy",
+  champion:"champion-deploy",prince:"prince-deploy",duke:"duke-deploy"};
+var voiceCache={}, voicePlaying=null, voiceLastAt=0, voiceLog=[];
+var voiceBattleRef=null, voiceBattleFlags={};
+var voicePending=null, voiceToken=0; /* line currently loading (async decode) */
+/* decode a .mp3.b64 voice file once -> cached object URL for <audio> */
+function loadVoiceUrl(name){
+  if(voiceCache[name])return voiceCache[name];
+  voiceCache[name]=fetchAudioArrayBuffer(VOICE_FILES[name]).then(function(buf){
+    return URL.createObjectURL(new Blob([buf],{type:"audio/mpeg"}));
+  }).catch(function(err){ delete voiceCache[name]; throw err; });
+  return voiceCache[name];
+}
+function playVoice(name,priority){
+  if(voiceMuted||muted||!VOICE_FILES[name])return false;
+  var now=Date.now();
+  if(voicePlaying&&!voicePlaying.ended&&!priority)return false; /* one at a time */
+  if(voicePending&&voicePending!==name&&!priority)return false; /* loading one */
+  if(now-voiceLastAt<900&&!priority)return false;               /* anti-spam */
+  voiceLastAt=now; voicePending=name;
+  var token=++voiceToken;
+  loadVoiceUrl(name).then(function(url){
+    if(token!==voiceToken)return;               /* superseded by priority line */
+    voicePending=null;
+    if(voiceMuted||muted)return;
+    try{
+      var el=new Audio(url); el.preload="auto";
+      if(voicePlaying&&!voicePlaying.ended)voicePlaying.pause();
+      el.volume=VOICE_VOLUME;
+      var p=el.play();
+      if(p&&p.catch)p.catch(function(){});
+      voicePlaying=el;
+      voiceLog.push(name); if(voiceLog.length>40)voiceLog.shift();
+    }catch(e){}
+  }).catch(function(){
+    if(token===voiceToken)voicePending=null;    /* load failed: stay silent */
+  });
+  return true;
+}
+/* first-deploy-per-battle voices (knight/archer) without spam */
+function battleVoiceOnce(key,name){
+  if(voiceBattleRef!==battle){voiceBattleRef=battle;voiceBattleFlags={};}
+  if(voiceBattleFlags[key])return false;
+  if(playVoice(name)){voiceBattleFlags[key]=true;return true;}
+  /* another line is speaking (e.g. battle-start): retry once shortly,
+     still inside the same battle, so the first deploy is not lost */
+  var ref=battle;
+  setTimeout(function(){
+    if(battle===ref&&!voiceBattleFlags[key]&&playVoice(name))
+      voiceBattleFlags[key]=true;
+  },1400);
+  return false;
+}
+function heroDeployVoice(kind){
+  if(HERO_VOICE[kind])playVoice(HERO_VOICE[kind],true);
+}
+function heroAbilityVoice(kind){
+  if(kind==="hero")playVoice("queen-ability",true);
+  else if(kind==="king")playVoice("king-ability",true);
+}
+/* welcome line + music start on the very first user gesture (autoplay policy) */
+var audioGestureDone=false;
+document.addEventListener("pointerdown",function(){
+  if(audioGestureDone)return; audioGestureDone=true;
+  audio(); startMusic();
+  preloadSfx(["ui-click","ui-open","ui-close","error","coin-collect",
+    "build-place","build-start","deploy-troop","cannon-fire","arrow-shoot",
+    "sword-swing","explosion-small","building-collapse","star-earn"]);
+  if(mode==="home"&&!(typeof expeditionOpen!=="undefined"&&expeditionOpen))
+    setTimeout(function(){playVoice("welcome",true);},450);
+},{passive:true});
+/* debug/verification hooks */
+window.AoiAudio={
+  playVoice:playVoice,updateMusicTrack:updateMusicTrack,
+  playSfx:playSfx,preloadSfx:preloadSfx,
+  sfxState:function(){return{loaded:Object.keys(sfxBuffers),
+    failed:Object.keys(sfxFailed),active:sfxActive,log:sfxLog.slice()};},
+  fetchAudioArrayBuffer:fetchAudioArrayBuffer,
+  desiredTrack:desiredMusicTrack,
+  state:function(){return{wanted:musicTrackWanted,fileActive:fileMusicActive,
+    sounding:Object.keys(musicVoices),loaded:Object.keys(musicBuffers),
+    failed:Object.keys(musicFailed),voiceLog:voiceLog.slice(),
+    voiceMuted:voiceMuted,musicMuted:musicMuted};}
+};

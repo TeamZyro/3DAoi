@@ -25,6 +25,7 @@ Progress saves in your browser (localStorage).
 - **Builder Base** — second island with its own troops, heroes, Clock Tower and Versus battles (simulated opponents)
 - **Guild Capital** — 9 districts, capital raids, Raid Medals (simulated guild)
 - Campaign (15 villages), league, achievements, daily challenges/rewards, quests
+- **Music, voice & SFX** — 3 original looping themes (village/battle/Builder Base, crossfading), hero/battle voice lines, 40 fight/build/UI sound effects; Sound/Music/Voice toggles in Settings
 
 ## Project structure
 
@@ -36,7 +37,9 @@ js/core/            state, save/load, audio, input/camera, grid/pathfinding
 js/world/           Three.js scene, island, 3D models, effects
 js/game/            UI screens, battle logic, home sim, Builder Base, Guild Capital
 js/vendor/          three.min.js
-assets/             reserved for future asset files (models/textures are code-built)
+assets/audio/       music loops (village/battle/builder) + 14 voice lines + 40 SFX,
+                    stored as base64 text (.mp3.b64) — see assets/README.md
+tools/              encode-audio.py — turn an .mp3 into .mp3.b64 for the repo
 docs/               ARCHITECTURE.md — where everything lives, how to add content
 ```
 

@@ -1418,7 +1418,7 @@ function updateBattle(dt){
           SFX.arrow();
           shoot(new THREE.Vector3(tr.x+Math.sin(faceAng)*0.35,1.15,tr.z+Math.cos(faceAng)*0.35),
             new THREE.Vector3(c.x,1.3,c.z),0xffd76e,0.1,0.8,0.42,
-            function(){damageBuilding(target,dmg);burst(c.x,1.2,c.z,0xffc2da,7,1.8,2.4);
+            function(){playSfx("arrow-hit",0.55);damageBuilding(target,dmg);burst(c.x,1.2,c.z,0xffc2da,7,1.8,2.4);
               flashAt(c.x,1.3,c.z,0xffc2da,1.5,0.14);},
             null,{arrow:true,trail:0xff8fd0});
         }else if(tr.kind==="warden"){
@@ -1700,9 +1700,10 @@ function updateBattle(dt){
     var trapDmg=Math.round(trapBase*(1+0.35*(b.level-1)));
     burst(tc.x,trapY,tc.z,trapColor,b.type==="gigaBomb"?60:26,3.4,4.2);
     shockRing(tc.x,tc.z,trapColor,b.type==="gigaBomb"?3.4:tt.airTrap?2.3:1.9);
-    if(b.type==="skeletonBell")SFX.bell();
+    if(b.type==="spring"){if(!playSfx("spring-launch"))SFX.boom();}
+    else if(b.type==="skeletonBell")SFX.bell();
     else if(b.type==="tornadoJar")SFX.tornado();
-    else SFX.boom();
+    else{if(!playSfx("trap-trigger"))SFX.boom();}
     shake=Math.max(shake,b.type==="gigaBomb"?0.65:0.3);
     if(b.type==="skyMine"){
       battle.troops.slice().forEach(function(o){
@@ -2039,7 +2040,7 @@ function updateBattle(dt){
       return {x:gx/n,z:gz/n};
     }
     if(b.type==="mortar"){
-      SFX.cannon();muzzleFlash(from.x,from.y,from.z,0xff8fb8);
+      if(!playSfx("mortar-fire"))SFX.cannon();muzzleFlash(from.x,from.y,from.z,0xff8fb8);
       burst(from.x,from.y,from.z,0xff8fb8,9,1.8,2);
       var gc=groupCenter(ds.splash,true);
       /* lead the group: shells land where the troops are heading */
@@ -2050,7 +2051,7 @@ function updateBattle(dt){
           dustBurst(tx,tz,14,true);
           scorchDecal(tx,tz,1.8);
           flashAt(tx,0.9,tz,0xff8fd0,3.8,0.25);
-          shake=Math.max(shake,0.2);
+          shake=Math.max(shake,0.2);playSfx("cannon-hit",0.8);
           shockRing(tx,tz,0xff8fd0,ds.splash);
           battle.troops.slice().forEach(function(o){
             if(!o.dead&&!o.flyY&&Math.hypot(o.x-tx,o.z-tz)<ds.splash)damageTroop(o,dmg,src);
@@ -2507,7 +2508,8 @@ function endBattle(){
       "<h2 style='font-size:17px;text-align:left'>Top defenses</h2>"+defRows+
       "<p class='sub'>"+note+revengeNote+"</p>"+
       '<button class="bigBtn" id="returnHome">Return Home</button>',held?"victory":"defeat");
-    if(held){SFX.win();confetti();}else SFX.lose();
+    if(held){SFX.win();confetti();playVoice("victory",true);}
+    else{SFX.lose();playVoice("defeat",true);}
     $("returnHome").addEventListener("click",returnHome);
     return;
   }
@@ -2594,7 +2596,8 @@ function endBattle(){
     '<button class="bigBtn" id="returnHome">Return Home</button>',
     stars>0?"victory":"defeat"
   );
-  if(stars>0){SFX.win();confetti();setTimeout(confetti,650);}else SFX.lose();
+  if(stars>0){SFX.win();confetti();setTimeout(confetti,650);playVoice("victory",true);}
+  else{SFX.lose();playVoice("defeat",true);}
   /* loot tally counts up, stars land one by one (CSS delays) */
   (function(){
     var t0=performance.now();
@@ -2615,6 +2618,7 @@ function endBattle(){
 function returnHome(){
   hideModal();
   mode="home";battle=null;enemyBuildings=[];
+  updateMusicTrack(); /* back to village theme */
   $("battleHud").style.display="none";
   $("deployBar").style.display="none";
   $("deployHint").style.display="none";

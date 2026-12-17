@@ -289,7 +289,7 @@ function collectFrom(b,sx,sy){
   burst(c.x,2,c.z,t.prod==="gold"?0xffc21c:t.prod==="dark"?0x9b5de5:0xff4fa3,14,2,3.6);
   shockRing(c.x,c.z,t.prod==="gold"?0xffd21c:t.prod==="dark"?0xb07fe8:0xff8fd0,1.9);
   flyCoins(sx,sy,t.prod,8);
-  SFX.coin();S.stats.collects++;dailyProgress("collect",1);refreshHUD();saveGame();
+  if(!playSfx(t.prod==="gold"?"coin-collect":t.prod==="dark"?"gem-collect":"elixir-collect"))SFX.coin();S.stats.collects++;dailyProgress("collect",1);refreshHUD();saveGame();
   advanceTutorial(0);checkAchievements();
   return true;
 }

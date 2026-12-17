@@ -74,7 +74,7 @@ function updateHomeSim(dt){
             TYPES[b.type].name+" Level "+b.level+" is done!");
           if(selectedId===b.id)selectBuilding(b);
         }
-        SFX.win();refreshHUD();saveGame();checkAchievements();
+        if(!playSfx(wasBuild?"build-complete":"upgrade-complete"))SFX.win();refreshHUD();saveGame();checkAchievements();
         if(sheetMode==="shop")renderShop();
         if(sheetMode==="army")renderArmy();
       }

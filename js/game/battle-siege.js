@@ -587,7 +587,8 @@ function deployTroop(kind,wx,wz,force,opts){
     ["golem","hero","giant","paladin","titan"].indexOf(kind)>=0?2.1:1.45);
   burst(wx,0.5+flyY,wz,kind==="hero"?0xffd21c:0x7bf0e2,kind==="hero"?22:10,1.8,2.6);
   if(isHeroKind(kind)){
-    SFX.hero();lightBeam(wx,wz,parseInt(HEROES[kind].color.slice(1),16));
+    SFX.hero();if(!opts.clone&&!isTest)heroDeployVoice(kind);
+    lightBeam(wx,wz,parseInt(HEROES[kind].color.slice(1),16));
     var qb=$("queenBanner");
     qb.textContent=HEROES[kind].abilityIcon+" "+HEROES[kind].name.toUpperCase()+" "+HEROES[kind].abilityIcon;
     qb.style.display="block";qb.classList.remove("show");void qb.offsetWidth;qb.classList.add("show");
@@ -596,8 +597,8 @@ function deployTroop(kind,wx,wz,force,opts){
       HEROES[kind].ability.toUpperCase()+" button is ready.");
     refreshHeroAbilityBar();
   }
-  else if(kind==="knight")SFX.deployKnight();
-  else if(kind==="archer")SFX.deployArcher();
+  else if(kind==="knight"){SFX.deployKnight();if(!isTest)battleVoiceOnce("knight","knight-deploy");}
+  else if(kind==="archer"){SFX.deployArcher();if(!isTest)battleVoiceOnce("archer","archer-deploy");}
   else if(kind==="golem"){SFX.deployGolem();shake=Math.max(shake,0.2);}
   else if(kind==="dragon")SFX.deployDragon();
   else if(kind==="healer")SFX.healSfx();
@@ -689,7 +690,7 @@ function damageBuilding(b,dmg){
       showFloatText(cc.x,4.4,cc.z,"CORE DOWN!","#ffd21c",30);
     }else if(!isWall)scorchDecal(cc.x,cc.z,TYPES[b.type].w*0.95);
     shake=Math.max(shake,isCore?0.85:isWall?0.16:0.34);
-    SFX.boom();SFX.collapse();
+    if(isWall){if(!playSfx("wall-break"))SFX.collapse();}else{SFX.boom();SFX.collapse();}
     if(b.mesh)dying.push({mesh:b.mesh,t:0,baseScale:b.mesh.scale.y,
       baseY:b.mesh.position.y,dir:Math.random()<0.5?-1:1,
       dur:isCore?1.15:isWall?0.5:0.8,sink:isCore?0.7:0.4,
