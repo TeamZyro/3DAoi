@@ -333,9 +333,9 @@ function checkDailyReward(){
     var amt=600+250*(coreLevel()-1);
     var evKey=eventSpellOfDay();
     var giftItem=itemOfDay(DAILY_ITEM_POOL), giftSnack=itemOfDay(SNACK_POOL);
-    showModal("<h2>🎁 Daily Reward</h2><p class='sub'>Your reward for coming back, Mrzyro! Tap CLAIM to collect it. (Reward grows with your Crystal Core level.)<br>Today's featured EVENT spell: <b>"+SPELLS[evKey].name+"</b> — "+SPELLS[evKey].desc+
-      "<br>🎁 Backpack gift: "+MAGIC_ITEMS[giftItem].icon+" <b>"+MAGIC_ITEMS[giftItem].name+"</b> + "+
-      MAGIC_ITEMS[giftSnack].icon+" <b>"+MAGIC_ITEMS[giftSnack].name+"</b> (in your 🎒 BAG)</p>"+
+    showModal("<h2>🎁 Daily Reward</h2><p class='sub'>Welcome back! Claim your daily reward.<br>Featured event spell: <b>"+SPELLS[evKey].name+"</b> — "+SPELLS[evKey].desc+
+      "<br>Backpack gift: "+MAGIC_ITEMS[giftItem].icon+" <b>"+MAGIC_ITEMS[giftItem].name+"</b> + "+
+      MAGIC_ITEMS[giftSnack].icon+" <b>"+MAGIC_ITEMS[giftSnack].name+"</b></p>"+
       '<div class="lootRows"><div class="lootBox"><b style="color:#7bf0e2">+25</b><span>CRYSTALS</span></div>'+
       '<div class="lootBox"><b style="color:#ffd76e">+'+fmt(amt)+'</b><span>GOLD</span></div>'+
       '<div class="lootBox"><b style="color:#ff8fd0">+'+fmt(amt)+'</b><span>ELIXIR</span></div>'+

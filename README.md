@@ -75,3 +75,7 @@ Made by TeamZyro.
 - **Guild Chat (simulated, labelled)**: post messages, simulated replies, troop donation requests.
 - **Bonuses**: Daily Star Bonus (5 stars/day) and League Bonus on wins; overflow converts to crystals.
 - **Village life**: gem-box obstacles to clear, Builder Suggested Upgrades ranked by value.
+- **Professional UI**: clean profile (avatar level ring, XP bar, stats grid, progress
+  bars, guild card, grouped menu rows) and one purple/gold/sakura design system
+  across shop, army, heroes, bag, guild, league, story and result screens
+  (`js/game/pro-ui.js` + PRO section in `css/ui.css`).
