@@ -5,6 +5,8 @@
 /* ============================== HUD / UI ============================== */
 var $=function(id){return document.getElementById(id);};
 function fmt(n){return Math.floor(n).toLocaleString("en-IN");}
+function fmtCap(n){n=Math.floor(n);if(n>=100000)return "/ "+(n/100000).toFixed(1).replace(/\.0$/,"")+"L";
+  if(n>=1000)return "/ "+(n/1000).toFixed(1).replace(/\.0$/,"")+"k";return "/ "+n;}
 function popEl(el,cls){
   if(!el)return;
   el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);
@@ -23,12 +25,12 @@ function refreshHUD(){
   $("elixirNum").textContent=fmt(hudShown("elixir"));
   $("gemNum").textContent=fmt(hudShown("gems"));
   var dn=$("darkNum");if(dn)dn.textContent=fmt(hudShown("dark"));
-  var dc=$("darkCap");if(dc)dc.textContent=coreLevel()>=3?"/ "+fmt(capacity("dark")):"Core Lv 3";
+  var dc=$("darkCap");if(dc)dc.textContent=coreLevel()>=3?fmtCap(capacity("dark")):"Lv 3";
   $("trophyNum").textContent=fmt(S.trophies);
   $("lvlNum").textContent=levelOf();
   var vn=$("villageName");if(vn)vn.textContent=S.villageName||"Aoi Kingdom";
-  $("goldCap").textContent="/ "+fmt(capacity("gold"));
-  $("elixirCap").textContent="/ "+fmt(capacity("elixir"));
+  $("goldCap").textContent=fmtCap(capacity("gold"));
+  $("elixirCap").textContent=fmtCap(capacity("elixir"));
   $("armyCount").textContent=armyTotal()+" troops";
   var bc=$("bagCount");if(bc)bc.textContent=bagTotal()+" items";
   var lb=$("leagueBadge");
