@@ -27,7 +27,7 @@ function saveGame(){
       siege:S.siege,squads:S.squads,siegeKinds:S.siegeKinds||{},leagueTier:S.leagueTier,daily:S.daily,superBoosts:S.superBoosts||{},
       bag:S.bag||{},boosts:S.boosts||defaultBoosts(),helpers:S.helpers||defaultHelpers(),collections:S.collections||defaultCollections(),
       builder:S.builder||defaultBuilderState(),capital:S.capital||defaultCapitalState(),
-      muted:muted,musicMuted:musicMuted,qualityMode:qualityMode,themeMode:themeMode,
+      muted:muted,musicMuted:musicMuted,voiceMuted:voiceMuted,qualityMode:qualityMode,themeMode:themeMode,
       buildings:S.buildings.map(serializeBuilding)};
     localStorage.setItem(SAVE_KEY,JSON.stringify(data));
   }catch(e){}
@@ -273,6 +273,7 @@ function loadGame(){
   st.villageName=cleanVillageName(st.villageName);
   if(typeof d.muted==="boolean")muted=d.muted;
   if(typeof d.musicMuted==="boolean")musicMuted=d.musicMuted;
+  if(typeof d.voiceMuted==="boolean")voiceMuted=d.voiceMuted;
   if(["auto","high","low"].indexOf(d.qualityMode)>=0)qualityMode=d.qualityMode;
   if(["day","night","auto"].indexOf(d.themeMode)>=0)themeMode=d.themeMode;
   var bs=[],occupied={};

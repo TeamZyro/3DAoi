@@ -567,6 +567,7 @@ $("settingsBtn").addEventListener("click",function(){
   var html="<h2>Settings</h2><p class='sub'>"+escHtml(S.villageName||"Aoi Kingdom")+" — a bigger sky island with clear, sharp graphics</p>"+
     '<div class="setRow"><span>Sound effects</span><button id="muteBtn">'+(muted?"OFF — Turn on":"ON — Mute")+"</button></div>"+
     '<div class="setRow"><span>Music</span><button id="musicBtn">'+(musicMuted?"OFF — Turn on":"ON — Mute")+"</button></div>"+
+    '<div class="setRow"><span>Voice lines</span><button id="voiceBtn">'+(voiceMuted?"OFF — Turn on":"ON — Mute")+"</button></div>"+
     '<div class="setRow"><span>Graphics quality</span><button id="qualityBtn">'+qualityMode.toUpperCase()+"</button></div>"+
     "<p class='helpText' id='qualityNote' style='margin:2px 0 8px'></p>"+
     "<p class='helpText' id='perfNote' style='margin:2px 0 8px'></p>"+
@@ -583,7 +584,8 @@ $("settingsBtn").addEventListener("click",function(){
     '<button class="ghostBtn" id="setClose">Close</button>';
   showModal(html);
   $("muteBtn").addEventListener("click",function(){muted=!muted;this.textContent=muted?"OFF — Turn on":"ON — Mute";saveGame();if(!muted)SFX.tap();});
-  $("musicBtn").addEventListener("click",function(){musicMuted=!musicMuted;this.textContent=musicMuted?"OFF — Turn on":"ON — Mute";saveGame();if(!musicMuted){audio();startMusic();SFX.tap();}});
+  $("musicBtn").addEventListener("click",function(){musicMuted=!musicMuted;this.textContent=musicMuted?"OFF — Turn on":"ON — Mute";saveGame();updateMusicTrack();if(!musicMuted){audio();startMusic();SFX.tap();}});
+  $("voiceBtn").addEventListener("click",function(){voiceMuted=!voiceMuted;this.textContent=voiceMuted?"OFF — Turn on":"ON — Mute";saveGame();if(!voiceMuted){audio();playVoice("welcome",true);}});
   function qualityNote(){var n=$("qualityNote");if(n)n.textContent=
     qualityMode==="auto"?"AUTO: full sharp picture; effects step down automatically if it lags. Recommended.":
     qualityMode==="high"?"HIGH: sharpest and prettiest, for fast phones.":

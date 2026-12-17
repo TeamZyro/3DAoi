@@ -565,6 +565,8 @@ function beginBattle(meta,opts){
   renderDeployBar();updateBattleHud();
   if(!isTest)advanceTutorial(3);
   SFX.deploy();
+  updateMusicTrack(); /* battle theme */
+  if(!isTest)playVoice("battle-start",true);
 }
 function renderDeployBar(popKind){
   if(battle&&battle.meta&&battle.meta.kind==="defenseTest"){
@@ -1379,7 +1381,7 @@ function heroAbility(kind){
   burst(x,1.6+(hero.flyY||0),z,col,34,3.6,5);
   showFloatText(x,3+(hero.flyY||0),z,HEROES[kind].ability.toUpperCase()+"!",
     HEROES[kind].color,26);
-  shake=Math.max(shake,0.4);SFX.hero();
+  shake=Math.max(shake,0.4);SFX.hero();heroAbilityVoice(kind);
   if(kind==="hero"){
     SFX.lightning();
     var novaLv=S.heroAbilityLv||1;

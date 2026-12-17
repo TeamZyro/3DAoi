@@ -7,7 +7,7 @@ var S=null, mode="home", enemyIdx=0, enemyBuildings=[], enemyCfg=null;
 var battle=null, placing=null, moving=null, selectedId=null, selectedTroop=null;
 var editMode=false, editSnapshot=null, trayPlacing=null, selectedRow=null, dragState=null;
 var moveSession=null, buildingPops=[];
-var tutorialStep=0, muted=false, musicMuted=false, uid=1, qualityMode="auto", qualityStep=0, maxParticles=220;
+var tutorialStep=0, muted=false, musicMuted=false, voiceMuted=false, uid=1, qualityMode="auto", qualityStep=0, maxParticles=220;
 var themeMode="auto", nightFactor=0, nightTarget=0; /* day | night | auto (by clock) */
 var TUTORIAL=[
   "Step 1/5 · COLLECT: Tap the bubble on a Gold Mine or Elixir Spring to collect gold and elixir!",

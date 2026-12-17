@@ -53,7 +53,7 @@ function openExpedition(tab){
   if(editMode){flashToast("Save or cancel EDIT mode first, then travel!");SFX.error();return;}
   closeSheet();closeInfo();cancelPlacement();hideModal();
   expeditionTab=tab==="capital"?"capital":"builder";
-  expeditionOpen=true;
+  expeditionOpen=true;updateMusicTrack(); /* builder theme on Builder Base */
   tickBuilder();refreshCapitalDay();
   $("expedition").style.display="block";
   $("expedition").scrollTop=0;
@@ -70,7 +70,7 @@ function openExpedition(tab){
   SFX.guild();
 }
 function closeExpedition(silent){
-  expeditionOpen=false;
+  expeditionOpen=false;updateMusicTrack(); /* village theme again */
   expeditionBattle=null;
   cancelAnimationFrame(expeditionRaf);
   clearInterval(expeditionTickTimer);
@@ -115,10 +115,10 @@ function bindExpedition(){
   });
   $("expTabBuilder").addEventListener("click",function(){
     if(expeditionBattle&&!expeditionBattle.over){expMsg("Finish the battle first!");return;}
-    expeditionBattle=null;expeditionTab="builder";expeditionMsg="";renderExpedition();SFX.tap();});
+    expeditionBattle=null;expeditionTab="builder";expeditionMsg="";renderExpedition();updateMusicTrack();SFX.tap();});
   $("expTabCapital").addEventListener("click",function(){
     if(expeditionBattle&&!expeditionBattle.over){expMsg("Finish the battle first!");return;}
-    expeditionBattle=null;expeditionTab="capital";expeditionMsg="";renderExpedition();SFX.tap();});
+    expeditionBattle=null;expeditionTab="capital";expeditionMsg="";renderExpedition();updateMusicTrack();SFX.tap();});
   if(expeditionBattle)bindExpeditionBattle();
   else if(expeditionTab==="builder")bindBuilderScreen();
   else bindCapitalScreen();
