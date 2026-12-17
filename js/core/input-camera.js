@@ -128,6 +128,10 @@ function handleTap(cx,cy){
     return;
   }
   var b=pickBuilding(cx,cy);
+  if(editMode&&typeof editTool!=="undefined"&&editTool==="erase"){
+    if(b)eraseBuildingAt(b);else SFX.tap();
+    return;
+  }
   if(!b&&!editMode){
     var gp=pointerGround(cx,cy);
     if(gp&&Math.hypot(gp.x-QUEEN_DAIS.x,gp.z-QUEEN_DAIS.z)<1.35){openHero();return;}
@@ -397,7 +401,8 @@ el.addEventListener("pointerdown",function(e){
   }
   if(b){
     gesture.candidate=b;
-    if(editMode)gesture.editDrag=true;
+    if(editMode&&typeof editTool!=="undefined"&&editTool==="erase")gesture.eraseDrag=true;
+    else if(editMode)gesture.editDrag=true;
     else gesture.longPress=true;
   }
 });
@@ -440,6 +445,11 @@ el.addEventListener("pointermove",function(e){
     }
     return;
   }
+  if(gesture.kind==="erase"){
+    var eb2=pickBuilding(e.clientX,e.clientY);
+    if(eb2)eraseBuildingAt(eb2);
+    return;
+  }
   if(gesture.kind==="drag"){updateDrag(e.clientX,e.clientY);return;}
   if(gesture.kind==="session"){
     var st=groundTile(e.clientX,e.clientY);
@@ -457,6 +467,11 @@ el.addEventListener("pointermove",function(e){
     }
     /* past the movement threshold: no longer a tap */
     gesture.moved=true;hidePressRing();
+    if(gesture.eraseDrag){
+      var eb=pickBuilding(e.clientX,e.clientY);
+      if(eb)eraseBuildingAt(eb);
+      gesture.kind="erase";return;
+    }
     if(gesture.editDrag&&gesture.candidate){
       if(beginDrag(gesture.candidate,gesture.startX,gesture.startY)){
         gesture.kind="drag";updateDrag(e.clientX,e.clientY);return;

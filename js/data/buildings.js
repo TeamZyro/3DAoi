@@ -104,7 +104,7 @@ var CORE_UNLOCKS={
   8:"MAXIMUM CORE: Sneezy Dragon + Greedy Raven pets, Root Rider (wall-breaker, roots defenses on death), Petal Thrower (long-range lobbed splash), Ruin Witch (summons ruin skeletons, heavy splash) in the Dark Barracks, the Monolith Crystal (max-HP beam), Firecracker Tower (4-rocket anti-air volleys), the Sky Ship airship siege, the Angry Roar dark spell, the strongest Core weapon, most walls and building counts, and the ultimate sky kingdom."
 };
 var CORE_UPGRADE_COST={1:500,2:1400,3:3200,4:6000,5:8000,6:11500,7:16000};
-var CORE_UPGRADE_TIME={1:4,2:45,3:120,4:300,5:420,6:600,7:900};
+var CORE_UPGRADE_TIME={1:4,2:30,3:60,4:120,5:180,6:240,7:300}; /* session-friendly pacing */
 /* Elixir troop roster (Phase 4): every troop has a favourite target,
    housing, train cost/time and a Core unlock. frostMite is a summoned
    helper (Frost Yeti) — it is not trainable and not in TROOP_ORDER. */

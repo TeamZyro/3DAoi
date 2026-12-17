@@ -89,7 +89,7 @@ function buildEnemyCfg(cfg){
   add("goldStore",17,24,DL);add("elixirStore",24,24,DL);
   if(cfg.vaults>=1)add("crystalVault",21,24,DL);else add("hut",21,24,1);
   /* camps (guard troops pour out of these) + barracks */
-  add("camp",11,11,DL);add("camp",30,30,DL);
+  add("camp",4,11,DL);add("camp",37,30,DL);
   add("barracks",20,11,DL);
   /* defenses: first three guard the core compartment, the rest spread
      around the band between the rings with overlapping coverage */
@@ -273,24 +273,13 @@ function openEnemySelect(){
     (lgNext?" · "+fmt(lgNext.min-S.trophies)+" trophies to "+lgNext.name:"")+
     "<br>Your army: "+armyTotal()+" troops ("+armySummary+") + "+heroTxt+" + "+guildTxt+" + "+siegeTxt+" + "+squadTxt+" + "+spellTxt+
     (housingUsed()<campCapacity()*0.6?"<br>⚠ Your camp is less than 60% full — train more troops in ARMY for a stronger attack!":"")+"</p>";
+  html+='<button class="bigBtn" id="storyBtn">🗺 STORY CAMPAIGN — 30 levels, 3 chapters ('+storyStarsTotal()+'/90 ★)</button>';
+  html+='<button class="bigBtn" id="matchBtn">⚔ FIND A MATCH — ranked-style practice opponents</button>';
   html+='<button class="bigBtn" id="testDefenseBtn">🛡 TEST MY DEFENSE — simulated army attacks YOUR village</button>';
   html+='<button class="ghostBtn" id="leagueDailyBtn">🏆 League Ladder & 📅 Daily Challenges</button>';
   html+='<button class="ghostBtn" id="medalShopBtn">🏅 Medal Shop — you have '+fmt(S.medals||0)+' Raid Medals</button>';
   html+='<button class="ghostBtn" id="attackBuilderBtn">⛵ Builder Base — simulated Versus battles</button>';
   html+='<button class="ghostBtn" id="attackCapitalBtn">🏰 Guild Capital — simulated weekend raids</button>';
-  html+="<h2 style='font-size:19px;text-align:left'>🗺 Campaign — Shadow Imp Villages (15)</h2>";
-  for(var ci=0;ci<15;ci++){
-    var cc=campaignCfg(ci),cst=S.campaignStars[ci]||0,unlocked=campaignUnlocked(ci);
-    var cstars=[0,1,2].map(function(j){
-      return '<span style="color:'+(j<cst?"#ffd21c":"#5c4a86")+'">★</span>';}).join("");
-    html+='<div class="campRow'+(unlocked?"":" locked")+'"><div class="info"><b>'+(ci+1)+". "+cc.name+"</b> "+cstars+
-      "<small>Core Lv "+cc.coreLvl+" · Loot "+fmt(cc.lootGold)+" gold · "+fmt(cc.lootElixir)+" elixir"+
-      (cc.lootDark?" · "+fmt(cc.lootDark)+" Dark Crystal":"")+" · "+
-      cc.defenses+" defenses ("+defenseStrengthLabel(cc.defenses)+") · "+cc.guards+" guards"+
-      (cc.captain?" + Captain":"")+
-      (unlocked?"":" · 🔒 win village "+ci+" first")+"</small></div>"+
-      '<button class="raidBtn" data-campaign="'+ci+'" '+(unlocked?"":"disabled")+">RAID</button></div>";
-  }
   html+="<h2 style='font-size:19px;text-align:left;margin-top:14px'>⚔ Raid — Enemy Villages (Next = new full layout)</h2>";
   ENEMIES.forEach(function(e,i){
     var stars=S.starsWon[i]||0;
@@ -313,15 +302,14 @@ function openEnemySelect(){
   Array.prototype.forEach.call($("modal").querySelectorAll("[data-raid]"),function(btn){
     btn.addEventListener("click",function(){startBattle(parseInt(btn.getAttribute("data-raid"),10));});
   });
-  Array.prototype.forEach.call($("modal").querySelectorAll("[data-campaign]"),function(btn){
-    btn.addEventListener("click",function(){startCampaign(parseInt(btn.getAttribute("data-campaign"),10));});
-  });
   Array.prototype.forEach.call($("modal").querySelectorAll("[data-next]"),function(btn){
     btn.addEventListener("click",function(){
       var i=parseInt(btn.getAttribute("data-next"),10);
       raidVariants[i]=(raidVariants[i]||0)+1;SFX.tap();openEnemySelect();
     });
   });
+  $("storyBtn").addEventListener("click",openStoryMap);
+  $("matchBtn").addEventListener("click",openMatchmaking);
   $("testDefenseBtn").addEventListener("click",function(){startDefenseTest();});
   $("leagueDailyBtn").addEventListener("click",openLeagueDaily);
   var msb=$("medalShopBtn");if(msb)msb.addEventListener("click",openMedalShop);
@@ -365,6 +353,8 @@ function defenseRating(p){
 function openDefenseLog(){
   var html="<h2>🛡 Defense Log</h2><p class='sub'><b>Test My Defense</b> sends a <b>simulated</b> enemy army against your real layout — your walls, towers, traps and camp troops fight for real on screen. It is practice only (not real online players — that needs a server, a later phase) and you never lose loot. Your defense strength: <b>"+defensePower()+" ("+defenseRating(defensePower())+")</b> — the Queen herself also defends from her dais!</p>";
   html+='<button class="bigBtn" id="practiceBtn">🛡 TEST MY DEFENSE NOW</button>';
+  html+="<h2 style='font-size:16px;text-align:left'>Layout tips</h2>"+
+    defenseTips().map(function(t){return "<p class='sub' style='text-align:left;margin:2px 0'>"+t+"</p>";}).join("");
   if(!S.defenseLog.length)html+="<p class='sub' style='margin-top:14px'>No practice attacks yet. Run a test to see if your village is safe!</p>";
   S.defenseLog.forEach(function(e){
     var st=[0,1,2].map(function(j){return '<span style="color:'+(j<e.stars?"#ffd21c":"#5c4a86")+'">★</span>';}).join("");
@@ -387,9 +377,9 @@ function startBattle(idx){
   beginBattle({kind:"raid",idx:idx});
 }
 function startCampaign(i){
-  enemyIdx=i;
-  buildEnemyCfg(campaignCfg(i));
-  beginBattle({kind:"campaign",idx:i});
+  /* legacy entry point: the 15-village campaign is now Story levels 1-15,
+     same stars and loot-once rule (no double-loot bypass) */
+  startStory(Math.max(0,Math.min(29,i)));
 }
 /* TEST MY DEFENSE: a simulated enemy army attacks a clone of the player's
    own current layout. His real walls/towers/traps/camp troops defend on

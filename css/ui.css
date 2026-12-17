@@ -432,3 +432,12 @@
     .troopCard,#endBattleBtn{min-height:56px}
     #infoPanel{max-height:44dvh}
   }
+
+/* story/multi + edit tools (compact) */
+#editTools{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px}
+#editTools button{min-height:40px;padding:6px 9px;font-size:12px;font-weight:800;border-radius:10px;border:2px solid #6b4fa8;background:#2b1a52;color:#fff}
+#editTools button:disabled{opacity:.45}
+#editTools button.sel{background:#7c3aed;border-color:#ffd76e}
+#editTools .slotGrp{display:inline-flex;gap:3px;align-items:center;background:rgba(255,255,255,.07);padding:3px;border-radius:12px}
+#editTools .slotGrp b{font-size:12px;color:#ffd76e;padding:0 2px}
+#editTools .editHint{flex:1 1 100%;font-size:11px;color:#cbb8ff;font-weight:700}

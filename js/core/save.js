@@ -17,7 +17,7 @@ function saveGame(){
       trophies:S.trophies,xp:S.xp,army:S.army,queue:S.queue,trainT:S.trainT||0,
       starsWon:S.starsWon,inventory:S.inventory,troopLv:S.troopLv,heroLv:S.heroLv,
       spells:S.spells,spellLv:S.spellLv,spellQueue:S.spellQueue,spellT:S.spellT||0,research:S.research,
-      campaignStars:S.campaignStars,defenseLog:S.defenseLog,claimed:S.claimed,
+      campaignStars:S.campaignStars,storyLoot:S.storyLoot||{},layoutSlots:S.layoutSlots||[null,null,null],activeLayout:S.activeLayout||0,shieldUntil:S.shieldUntil||0,revengeList:S.revengeList||[],battleLog:S.battleLog||[],guildWar:S.guildWar||null,armyPresets:S.armyPresets||[null,null,null],lastArmy:S.lastArmy||null,starBonus:S.starBonus||{day:"",stars:0,claimed:false},guildChat:(S.guildChat||[]).slice(-40),donation:S.donation||{readyAt:0,pendingUntil:0,requests:0},gemBox:S.gemBox||{nextAt:0,activeId:0},layoutUndo:S.layoutUndo||null,defenseLog:S.defenseLog,claimed:S.claimed,
       lastDaily:S.lastDaily,stats:S.stats,tutorialStep:tutorialStep,
       guild:S.guild,heroEquip:S.heroEquip,heroAbilityLv:S.heroAbilityLv,
       heroTraining:S.heroTraining,abilityTraining:S.abilityTraining,
@@ -44,7 +44,7 @@ function loadGame(){
    "villageName","defenseLog","claimed","lastDaily","stats","guild","heroEquip","heroAbilityLv",
    "heroTraining","abilityTraining","siege","squads","siegeKinds","leagueTier","daily","superBoosts",
    "heroLevels","heroTrainingBy","heroSelected","heroPets","petLevels","petTraining",
-   "equipment","heroEquipment","bag","boosts","helpers","collections","builder","capital"].forEach(function(k){
+   "equipment","heroEquipment","bag","boosts","helpers","collections","builder","capital","storyLoot","layoutSlots","activeLayout","shieldUntil","revengeList","battleLog","guildWar","armyPresets","lastArmy","starBonus","guildChat","donation","gemBox","layoutUndo"].forEach(function(k){
     if(d[k]!==undefined&&d[k]!==null)st[k]=d[k];});
   st.army=Object.assign(defaultArmy(false),st.army);
   st.troopLv=Object.assign(defaultTroopLv(),st.troopLv);
@@ -265,7 +265,41 @@ function loadGame(){
   if(!st.campaignStars||typeof st.campaignStars!=="object")st.campaignStars={};
   if(!st.starsWon||typeof st.starsWon!=="object")st.starsWon={};
   if(!st.claimed||typeof st.claimed!=="object")st.claimed={};
-  for(var ci=0;ci<15;ci++)st.campaignStars[ci]=num(st.campaignStars[ci],0,3);
+  for(var ci=0;ci<30;ci++)st.campaignStars[ci]=num(st.campaignStars[ci],0,3);
+  if(!st.storyLoot||typeof st.storyLoot!=="object")st.storyLoot={};
+  if(!Array.isArray(st.layoutSlots))st.layoutSlots=[null,null,null];
+  st.layoutSlots=st.layoutSlots.slice(0,3);while(st.layoutSlots.length<3)st.layoutSlots.push(null);
+  st.layoutSlots=st.layoutSlots.map(function(sl){return sl&&Array.isArray(sl.buildings)?sl:null;});
+  st.activeLayout=num(st.activeLayout,0,2);
+  st.shieldUntil=Math.max(0,Math.min(Number(st.shieldUntil)||0,Date.now()+24*3600*1000));
+  if(!Array.isArray(st.revengeList))st.revengeList=[];
+  if(!Array.isArray(st.battleLog))st.battleLog=[];
+  st.battleLog=st.battleLog.slice(0,20);
+  if(st.guildWar&&typeof st.guildWar!=="object")st.guildWar=null;
+  /* Phase 3 polish migration */
+  if(!Array.isArray(st.armyPresets))st.armyPresets=[null,null,null];
+  st.armyPresets=st.armyPresets.slice(0,3).map(function(p){
+    if(!p||typeof p!=="object")return null;
+    var tr={},sp={};
+    Object.keys(p.troops||{}).forEach(function(k){if(TROOPS[k])tr[k]=num(p.troops[k],0,200);});
+    Object.keys(p.spells||{}).forEach(function(k){if(SPELLS[k])sp[k]=num(p.spells[k],0,10);});
+    return {troops:tr,spells:sp,savedAt:Number(p.savedAt)||0};});
+  while(st.armyPresets.length<3)st.armyPresets.push(null);
+  if(st.lastArmy&&typeof st.lastArmy!=="object")st.lastArmy=null;
+  if(st.lastArmy){var lt={};Object.keys(st.lastArmy.troops||{}).forEach(function(k){
+    if(TROOPS[k])lt[k]=num(st.lastArmy.troops[k],0,200);});st.lastArmy.troops=lt;}
+  if(!st.starBonus||typeof st.starBonus!=="object")st.starBonus={day:"",stars:0,claimed:false};
+  st.starBonus={day:String(st.starBonus.day||""),stars:num(st.starBonus.stars,0,5),
+    claimed:!!st.starBonus.claimed};
+  if(!Array.isArray(st.guildChat))st.guildChat=[];
+  st.guildChat=st.guildChat.filter(function(m){return m&&typeof m.text==="string";}).slice(-40);
+  if(!st.donation||typeof st.donation!=="object")st.donation={readyAt:0,pendingUntil:0,requests:0};
+  st.donation={readyAt:Math.max(0,Number(st.donation.readyAt)||0),
+    pendingUntil:Math.max(0,Number(st.donation.pendingUntil)||0),
+    requests:num(st.donation.requests,0,99999)};
+  if(!st.gemBox||typeof st.gemBox!=="object")st.gemBox={nextAt:0,activeId:0};
+  st.gemBox={nextAt:Math.max(0,Number(st.gemBox.nextAt)||0),activeId:num(st.gemBox.activeId,0,999999)};
+  if(st.layoutUndo&&!Array.isArray(st.layoutUndo.buildings))st.layoutUndo=null;
   for(var ri=0;ri<3;ri++)st.starsWon[ri]=num(st.starsWon[ri],0,3);
   Object.keys(st.stats).forEach(function(k){st.stats[k]=num(st.stats[k],0,999999);});
   st.inventory.forEach(function(i){i.level=num(i.level,1,i.type==="core"?CORE_MAX:MAXLVL);i.stored=num(i.stored,0,9999);});

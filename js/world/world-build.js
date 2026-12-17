@@ -85,7 +85,8 @@ function showRowHighlight(ids){
   });
 }
 function updateQueenDais(){
-  var core=coreBuilding();if(!core)return;
+  var hall=S.buildings.filter(function(b){return b.type==="heroHall";})[0];
+  var core=hall||coreBuilding();if(!core)return;
   var c=buildingCenter(core);
   QUEEN_DAIS.x=c.x-2.7;QUEEN_DAIS.z=c.z+2.2;
   if(daisGroup)daisGroup.position.set(QUEEN_DAIS.x,0,QUEEN_DAIS.z);
@@ -106,7 +107,7 @@ function afterLayoutChange(movedIds){
   var campMoved=(movedIds||[]).some(function(id){
     var b=S.buildings.filter(function(x){return x.id===id;})[0];
     return b&&b.type==="camp";});
-  if(campMoved)refreshCampFigures();
+  if(campMoved||(movedIds||[]).some(function(id){var b=S.buildings.filter(function(x){return x.id===id;})[0];return b&&(b.type==="heroHall"||b.type==="petHouse"||b.type==="core");})){refreshCampFigures();buildWorld();}
   if(editMode)rebuildCoverage();
   refreshHUD();saveGame();
 }

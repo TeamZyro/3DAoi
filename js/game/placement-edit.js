@@ -244,6 +244,12 @@ function placeAt(gx,gz){
 var coverageGroup=null;
 function rebuildCoverage(){
   ensureOverlays();
+  if(typeof scoutView!=="undefined"&&!scoutView&&editMode){
+    if(coverageGroup){scene.remove(coverageGroup);coverageGroup=null;}
+    var inf0=document.getElementById("editDefInfo");
+    if(inf0)inf0.textContent="🛡 Defense Strength: "+defensePower()+" ("+defenseRating(defensePower())+") · Scout OFF";
+    return;
+  }
   if(coverageGroup){scene.remove(coverageGroup);coverageGroup=null;}
   var info=document.getElementById("editDefInfo");
   if(!editMode||mode!=="home"){if(info)info.textContent="";return;}
@@ -301,9 +307,9 @@ function enterEditMode(){
   ensureOverlays();gridOverlay.visible=true;
   $("homeBar").style.display="none";
   $("editBar").style.display="block";popEl($("editBar"),"popIn");
-  renderTray();rebuildCoverage();
+  editTool="move";renderTray();renderEditTools();rebuildCoverage();
   hideToast();
-  flashToast("EDIT MODE: DRAG anything to move it. Red circles show defense range — cover your loot!");
+  flashToast("EDIT MODE: drag ANY building anywhere. Layout slots L1-L3 above, Erase sends to tray, Scout shows defense range.");
   SFX.tap();
 }
 function exitEditMode(save){

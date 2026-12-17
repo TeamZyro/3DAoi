@@ -67,7 +67,12 @@ function defaultState(){
     buildings:b, army:defaultArmy(), queue:[], trainT:0, starsWon:{},
     inventory:[], troopLv:defaultTroopLv(), heroLv:1,
     spells:{bolt:2,heal:1,rage:1}, spellLv:defaultSpellLv(), spellQueue:[], spellT:0, research:null,
-    campaignStars:{}, defenseLog:[], claimed:{}, lastDaily:"",
+    campaignStars:{}, storyLoot:{}, layoutSlots:[null,null,null], activeLayout:0,
+    shieldUntil:0, revengeList:[], battleLog:[], guildWar:null,
+    armyPresets:[null,null,null], lastArmy:null, starBonus:{day:"",stars:0,claimed:false},
+    guildChat:[], donation:{readyAt:0,pendingUntil:0,requests:0},
+    gemBox:{nextAt:0,activeId:0}, layoutUndo:null,
+    defenseLog:[], claimed:{}, lastDaily:"",
     guild:{troops:[],type:"mixed",readyAt:0,requests:0},
     heroEquip:"blade", heroAbilityLv:1, heroTraining:null, abilityTraining:null,
     heroLevels:defaultHeroLevels(), heroTrainingBy:{}, heroSelected:["hero","king","prince","warden"],
@@ -92,7 +97,7 @@ function cleanVillageName(v){
 }
 function escHtml(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function totalStars(){
-  var n=0;for(var i=0;i<15;i++)n+=S.campaignStars[i]||0;
+  var n=0;for(var i=0;i<30;i++)n+=S.campaignStars[i]||0;
   for(var j=0;j<3;j++)n+=S.starsWon[j]||0;return n;
 }
 function levelOf(){return 1+Math.floor(Math.sqrt(S.xp/60));}
@@ -121,7 +126,7 @@ function collectorCap(b,cl){
   if(TYPES[b.type].prod==="dark")return 120+90*(b.level-1)+40*Math.max(0,(cl||coreLevel())-3);
   return 350+250*(b.level-1)+80*((cl||coreLevel())-1);
 }
-function campUnitCapacity(b){return 22+6*b.level;}
+function campUnitCapacity(b){return 30+8*b.level;} /* Lv1=38: starter army uses 28, room to train in tutorial */
 function campCapacity(){
   var c=0;S.buildings.forEach(function(b){if(b.type==="camp")c+=campUnitCapacity(b);});return c||32;
 }

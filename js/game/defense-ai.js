@@ -2467,6 +2467,9 @@ function endBattle(){
     var note=held?"Defense held! Your layout is working.":
       battle.coreDown?"The Crystal Core fell — protect the center with more walls and towers in EDIT mode!":
       "The enemy broke in — move walls, traps and defenses to cover your storages in EDIT mode!";
+    /* shield after a hard defense, like ranked play: 8h if Core fell, 4h if 50%+ */
+    if(!held)S.shieldUntil=Date.now()+(battle.coreDown?8:4)*3600*1000;
+    onBattleLog("Defense","Simulated attacker",stars,pct,0);
     S.defenseLog.unshift({when:new Date().toLocaleString("en-IN"),pct:pctN,
       stars:stars,power:defensePower(),note:note});
     S.defenseLog=S.defenseLog.slice(0,12);
@@ -2555,7 +2558,10 @@ function endBattle(){
   var leagueAwarded=checkLeagueTier();
   if(isCampaign){
     if(stars>(S.campaignStars[enemyIdx]||0))S.campaignStars[enemyIdx]=stars;
+    onStoryBattleEnd(enemyIdx,stars);
   }else if(stars>(S.starsWon[enemyIdx]||0))S.starsWon[enemyIdx]=stars;
+  onBattleLog(isCampaign?"Story":"Match",enemyCfg.name,stars,pct,lootGold+lootElixir);
+  if(!isCampaign&&battle.meta&&battle.meta.war)onWarBattleEnd(stars); /* only real war attacks count */
   refreshHeroAbilityBar();
   $("battleTimer").className="";
   saveGame();checkAchievements();
@@ -2568,8 +2574,8 @@ function endBattle(){
   var overflow=(lootGold-gotGold)+(lootElixir-gotElixir)+(lootDark-gotDark);
   var msg=overflow>0?"⚠ Storage full — "+fmt(overflow)+" loot could not fit! Build or upgrade your Gold Vault / Elixir Tank in BUILD.":
           leagueAwarded.length?"🏆 New league: "+leagueAwarded[leagueAwarded.length-1].name+"! Season chest claimed, raid loot bonus increased.":
-          (isCampaign&&stars>0&&enemyIdx<14)?"Campaign village conquered! Next village unlocked 🗺":
-          (isCampaign&&stars>0&&enemyIdx>=14)?"👑 Final campaign village conquered — you rule the Aoi Sky Throne!":
+          (isCampaign&&stars>0&&enemyIdx<29)?"Story level conquered! Next level unlocked 🗺":
+          (isCampaign&&stars>0&&enemyIdx>=29)?"👑 Final story level conquered — you rule the Aoi Sky Throne!":
           stars===3?(battle.lootFracGold<0.99?"Total wipeout! The Crystal Vault protected a little loot, but you are a legend, Mrzyro!":"Total wipeout! You are a legend, Mrzyro!"):
           battle.raidBoosts&&battle.raidBoosts.lootMul>1&&stars>0?"🍪 Loot Snack: +25% raid loot!":
           battle.ravenDeployed&&stars>0?"🐦‍⬛ Greedy Raven stole +12% extra loot!":

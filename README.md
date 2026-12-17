@@ -52,3 +52,26 @@ Scripts are classic (not modules) and load in a fixed order — see
 - English UI, phone/mini-app optimized (big touch targets, safe areas).
 
 Made by TeamZyro.
+
+## Story, layouts & matchmaking-feel
+- **Story Campaign**: 30 levels in 3 chapters (Sakura Fields, Crystal Caves, Storm Peaks)
+  with chapter story, per-level objective teaching one mechanic, stars saved, full loot once.
+- **Village Edit Mode**: 3 layout slots (L2 at Core 2, L3 at Core 4), Remove All to tray,
+  drag any building (Army Camps, Hero Hall, Pet House, decorations), wall paint-drag,
+  wall-row rotate, Erase tool, Scout view (defense range rings + coverage warnings).
+  Camp troops follow their camp; heroes follow the Hero Hall altar position.
+- **Defense**: enemy bases are layered (Core center, splash inner, point defenses mid,
+  storages spread, camps outside walls, trap funnels). Defense Log shows layout tips
+  (uncovered storage, weak side, anti-air count).
+- **Matchmaking-feel (simulated, honest)**: Find a Match by Core+trophies, Next costs gold,
+  shield after hard defense (attacking breaks it), Battle Log, Revenge list,
+  weekly Practice League and simulated Guild War. Real online multiplayer needs a
+  server — architecture plan in `docs/MULTIPLAYER.md`.
+
+## Polish systems
+- **Layout presets**: Farming / Trophy / War auto-arrange with preview, Apply and Undo.
+- **Army presets & quick train**: 3 saved armies, one-tap quick train (missing troops/spells only), Repeat Last Army.
+- **Attack confirmation**: army/spells/heroes/pets/guild/siege review with low-army and hero-training warnings.
+- **Guild Chat (simulated, labelled)**: post messages, simulated replies, troop donation requests.
+- **Bonuses**: Daily Star Bonus (5 stars/day) and League Bonus on wins; overflow converts to crystals.
+- **Village life**: gem-box obstacles to clear, Builder Suggested Upgrades ranked by value.
