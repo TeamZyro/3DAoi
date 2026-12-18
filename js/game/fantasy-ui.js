@@ -23,7 +23,7 @@
     var tr=document.createElement("div");tr.id="topRight";
     tr.innerHTML='<button id="giftBtn" aria-label="Daily rewards and bag">🎁<span class="badge" id="giftBadge" style="display:none">!</span></button>'+
       '<button id="mailBtn" aria-label="Battle log and defense">✉️<span class="badge" id="mailBadge" style="display:none">!</span></button>';
-    hud.insertBefore(tr,document.getElementById("resources"));
+    left.appendChild(tr);
     tr.appendChild(settings);
     document.getElementById("giftBtn").addEventListener("click",function(){
       if(typeof SFX!=="undefined"&&SFX.tap)SFX.tap();
@@ -36,6 +36,8 @@
     });
     /* badge mirrors the existing claim dot */
     setInterval(function(){
+      var mw=document.getElementById("modalWrap"),cm=document.getElementById("coachMark");
+      if(cm)cm.style.visibility=(mw&&getComputedStyle(mw).display!=="none")?"hidden":"visible";
       var dot=document.getElementById("claimDot");
       var show=dot&&dot.style.display!=="none"&&getComputedStyle(dot).display!=="none";
       var g=document.getElementById("giftBadge");if(g)g.style.display=show?"flex":"none";

@@ -5,7 +5,7 @@
    cached on demand only, so first load stays light.
    Bump CACHE_VERSION whenever precached files change shape; old caches are
    deleted on activate. */
-var CACHE_VERSION = 'aoi-kingdom-v7';
+var CACHE_VERSION = 'aoi-kingdom-v8';
 var PRECACHE = [
   "./",
   "index.html",
