@@ -20,7 +20,7 @@ function mkBuilding(type,x,z,level){
   var t=TYPES[type];
   return {id:uid++,type:type,x:x,z:z,level:level||1,
     hp:Math.round(t.hp*(1+0.35*((level||1)-1))), maxHp:Math.round(t.hp*(1+0.35*((level||1)-1))),
-    stored:(t.prod?45:0), upgrading:null, mesh:null, bar:null, bubble:null, hammer:null,
+    stored:(t.prod?10:0), upgrading:null, mesh:null, bar:null, bubble:null, hammer:null,
     dead:false, cool:0, head:null, crystal:null, flag:null, flame:null, spin:null,
     mode:(typeof DEF_MODES!=="undefined"&&DEF_MODES[type])?DEF_MODES[type].def:null,
     revealed:false, awake:false, beamT:0, beamTarget:null};
@@ -59,7 +59,7 @@ function defaultState(){
   add("lamp",13,21);add("lamp",30,21);add("fence",17,9);add("fence",18,9);
   add("fence",34,35);add("fence",35,35);add("rock",11,16);add("rock",32,27);
   add("tree",21,5);add("tree",8,12);add("tree",35,12);add("flower",36,39);
-  return {villageName:"Aoi Kingdom",gold:900,elixir:900,gems:60,dark:0,medals:0,spark:0,ores:{petal:0,moon:0,star:0},trophies:0,xp:0,
+  return {villageName:"Aoi Kingdom",gold:250,elixir:250,gems:10,dark:0,medals:0,spark:0,ores:{petal:0,moon:0,star:0},trophies:0,xp:0,
     craft:{active:null,crafting:null,craftT:0,craftDur:0,swapReadyAt:0},revengeStacks:0,
     buildings:b, army:defaultArmy(), queue:[], trainT:0, starsWon:{},
     inventory:[], troopLv:defaultTroopLv(), heroLv:1,
@@ -112,7 +112,7 @@ function capacity(res){
   });
   return cap;
 }
-function prodRate(b){return (TYPES[b.type].prod==="dark"?0.55*b.level:2.2*b.level)*resourceBoostMul();}
+function prodRate(b){return (TYPES[b.type].prod==="dark"?0.55*b.level:0.45*b.level)*resourceBoostMul();}
 function guardianMulFor(list){
   var m=1;(list||S.buildings).forEach(function(b){
     if(b.type==="guardianShrine"&&!b.upgrading)m+=0.04*b.level;});
@@ -120,8 +120,8 @@ function guardianMulFor(list){
 }
 function buildingOf(type){return S.buildings.filter(function(b){return b.type===type&&!b.upgrading;})[0]||null;}
 function collectorCap(b,cl){
-  if(TYPES[b.type].prod==="dark")return 200+150*(b.level-1)+70*Math.max(0,(cl||coreLevel())-3);
-  return 600+450*(b.level-1)+150*((cl||coreLevel())-1);
+  if(TYPES[b.type].prod==="dark")return 800+600*(b.level-1)+300*Math.max(0,(cl||coreLevel())-3);
+  return 2400+1800*(b.level-1)+600*((cl||coreLevel())-1);
 }
 function campUnitCapacity(b){return 30+8*b.level;} /* Lv1=38: starter army uses 28, room to train in tutorial */
 function campCapacity(){
@@ -298,15 +298,15 @@ function heroUpgradeCost(kind){
   if(kind==="hero")return {elixir:Math.round(300*Math.pow(1.55,heroLevelOf("hero")-1)/10)*10};
   return {dark:Math.round(25*Math.pow(1.5,heroLevelOf(kind)-1)/5)*5};
 }
-function heroUpgradeTime(kind){return 12+8*heroLevelOf(kind||"hero");}
+function heroUpgradeTime(kind){return [1800,3600,7200,14400,21600,28800,43200,57600,86400][Math.min(8,heroLevelOf(kind||"hero")-1)];}
 function heroTrainingOf(kind){
   if(kind==="hero"&&S.heroTraining)return S.heroTraining;
   return (S.heroTrainingBy&&S.heroTrainingBy[kind])||null;
 }
 function petUpgradeCost(kind){return {dark:Math.round(18*Math.pow(1.5,petLevelOf(kind)-1)/5)*5};}
-function petUpgradeTime(kind){return 10+7*petLevelOf(kind);}
+function petUpgradeTime(kind){return [1800,5400,10800,21600,43200][Math.min(4,petLevelOf(kind)-1)];}
 function abilityUpgradeCost(){return {elixir:Math.round(260*Math.pow(1.8,(S.heroAbilityLv||1)-1)/10)*10};}
-function abilityUpgradeTime(){return 10+10*(S.heroAbilityLv||1);}
+function abilityUpgradeTime(){return [3600,10800,21600,43200,86400][Math.min(4,(S.heroAbilityLv||1)-1)];}
 function guildHallBuilding(){return S.buildings.filter(function(b){return b.type==="guildHall"&&!b.upgrading;})[0]||null;}
 function guildCapacity(){var h=guildHallBuilding();return h?10+5*(h.level-1)+(guildSnackActive()?10:0):0;}
 function guildHousingUsed(){var n=0;(S.guild.troops||[]).forEach(function(k){if(TROOPS[k])n+=TROOPS[k].housing;});return n;}

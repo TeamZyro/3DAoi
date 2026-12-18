@@ -6,30 +6,21 @@
 function upgradeCost(b){
   var t=TYPES[b.type];var c={};
   if(b.type==="core"){c.gold=CORE_UPGRADE_COST[b.level]||6000;return c;}
-  c[t.upRes]=Math.round(t.upBase*Math.pow(1.75,b.level-1)/5)*5;return c;
+  c[t.upRes]=Math.round(t.upBase*1.6*Math.pow(2.1,b.level-1)/5)*5;return c;
 }
+function fmtDur(sec){sec=Math.max(0,Math.ceil(sec));if(sec<60)return sec+"s";var m=Math.floor(sec/60);if(m<60)return m+"m"+(sec%60?" "+(sec%60)+"s":"");var h=Math.floor(m/60);if(h<24)return h+"h"+(m%60?" "+(m%60)+"m":"");return Math.floor(h/24)+"d"+(h%24?" "+(h%24)+"h":"");}
+var UPGRADE_CURVE={1:[60,300,900,1800],2:[300,900,2700,7200],3:[900,2700,7200,14400],4:[1800,7200,14400,28800],5:[3600,10800,21600,43200],6:[7200,21600,43200,64800],7:[10800,28800,57600,86400],8:[14400,43200,64800,86400]};
 function upgradeTime(b){
-  if(b.type==="core")return CORE_UPGRADE_TIME[b.level]||300;
-  return [4,14,24,40][Math.min(3,b.level-1)];
+  if(b.type==="core")return CORE_UPGRADE_TIME[b.level]||86400;
+  var req=Math.min(8,Math.max(1,TYPES[b.type].coreReq||1));
+  return UPGRADE_CURVE[req][Math.min(3,b.level-1)];
 }
 function buildTimeFor(type){
   var t=TYPES[type];if(t.trap||t.deco||type==="wall")return 0;
-  if(type==="crystalVault")return 12;
-  if(type==="heroHall"||type==="workshop"||type==="darkBarracks"||type==="squadBarracks")return 10;
-  if(type==="guardianShrine")return 12;
-  if(type==="darkDrill"||type==="darkVault"||type==="blacksmith"||type==="petHouse"||type==="darkSpellForge")return 8;
-  if(type==="guildHall")return 8;
-  if(type==="frostTower"||type==="petalTower")return 8;
-  if(type==="windFan"||type==="hiddenSpike"||type==="boomTower")return 8;
-  if(type==="crossbow"||type==="inferno"||type==="petalScatter")return 10;
-  if(type==="spellTotem"||type==="skyEagle"||type==="monolith")return 12;
-  if(type==="twinArcher"||type==="ricochet")return 9;
-  if(type==="multiGear"||type==="flameSpitter"||type==="craftStation")return 10;
-  if(type==="stormWizard"||type==="spikyTower"||type==="revengeTower")return 11;
-  if(type==="firecracker")return 12;
-  return 5;
+  var req=Math.min(8,Math.max(1,t.coreReq||1));
+  return Math.max(60,Math.round(UPGRADE_CURVE[req][0]*0.8));
 }
-function finishCost(rem){return Math.max(1,Math.ceil(rem/4));}
+function finishCost(rem){if(rem<=60)return 1;return Math.max(1,Math.ceil(20*Math.pow(rem/3600,0.7)));}
 function selectBuilding(b){
   selectedId=b.id;
   var t=TYPES[b.type];
@@ -80,7 +71,7 @@ function selectBuilding(b){
   if(b.type==="core")extra+=b.level>=4?" ⚔ CORE WEAPON ACTIVE: "+defStats(b).dps+" DPS crystal bolts, range "+defStats(b).range+", ground & air.":" Core Lv 4 wakes the Core weapon — the Core will shoot back!";
   if(b.type==="crystalVault")extra=" Storage: +"+(1400*b.level)+" gold and +"+(1400*b.level)+" elixir capacity. Raiders steal only 35% of this vault's loot share.";
   if(b.type==="core")extra+=" Core Level "+b.level+" / 8. Unlocks: "+CORE_UNLOCKS[b.level]+
-    (b.level<8?" Next Core Lv "+(b.level+1)+" costs "+fmt(CORE_UPGRADE_COST[b.level])+" gold ("+CORE_UPGRADE_TIME[b.level]+"s): "+CORE_UNLOCKS[b.level+1]+
+    (b.level<8?" Next Core Lv "+(b.level+1)+" costs "+fmt(CORE_UPGRADE_COST[b.level])+" gold (⏱ "+fmtDur(CORE_UPGRADE_TIME[b.level])+"): "+CORE_UNLOCKS[b.level+1]+
       (capacity("gold")<CORE_UPGRADE_COST[b.level]?" ⚠ Your gold storage ("+fmt(capacity("gold"))+") cannot hold that yet — build or upgrade a Gold Vault"+
         (b.level>=4?" or Crystal Vault":"")+" first!":"")
       :" Maximum Core level reached!");
@@ -112,8 +103,8 @@ function selectBuilding(b){
   if(b.type==="skyMine")extra+=b.level>=3?" SEEKING active: senses flyers from far away!":" Upgrade to Level 3 to make it a SEEKING mine.";
   if(b.type==="spring")extra+=" Launch capacity: "+(1+b.level)+" housing of small troops (upgrade to launch more).";
   if(b.type==="skeletonBell")extra+=" Skeletons per ring: "+(3+(b.level>=3?1:0)+(b.level>=5?1:0))+".";
-  if(b.upgrading)extra+=" ⏳ "+(b.upgrading.build?"Building":"Upgrading")+" — "+Math.max(0,Math.ceil(b.upgrading.dur-b.upgrading.t))+"s left (builder busy).";
-  if(b.clearing)extra+=" ⏳ Builder is clearing it — "+Math.max(0,Math.ceil(b.clearing.dur-b.clearing.t))+"s left.";
+  if(b.upgrading)extra+=" ⏳ "+(b.upgrading.build?"Building":"Upgrading")+" — "+fmtDur(b.upgrading.dur-b.upgrading.t)+" left (builder busy).";
+  if(b.clearing)extra+=" ⏳ Builder is clearing it — "+fmtDur(b.clearing.dur-b.clearing.t)+" left.";
   $("infoDesc").textContent=t.desc+extra;
   var btns="";
   if(t.prod&&b.stored>=1)btns+='<button class="collect" id="infoCollect">Collect '+Math.floor(b.stored)+"</button>";
@@ -127,7 +118,7 @@ function selectBuilding(b){
     }else if(!t.deco&&b.level>=(b.type==="core"?CORE_MAX:MAXLVL))btns+='<button disabled>MAX Level</button>';
     else if(!t.deco&&b.type!=="core"&&b.level>=coreLevel()+1)
       btns+='<button disabled>🔒 Core Lv '+(b.level)+' needed</button>';
-    else if(!t.deco)btns+='<button class="up" id="infoUpgrade">Upgrade '+costHtml(upgradeCost(b))+" · "+upgradeTime(b)+"s</button>";
+    else if(!t.deco)btns+='<button class="up" id="infoUpgrade">Upgrade '+costHtml(upgradeCost(b))+" · ⏱ "+fmtDur(upgradeTime(b))+"</button>";
     btns+='<button id="infoMove">✋ Move</button>';
     if(b.type==="guildHall"&&!b.upgrading&&!S.guild.troops.length&&guildCooldownLeft()<=0){
       btns+='<button class="collect" data-guild-req="ground">Request Ground</button>';
@@ -183,7 +174,7 @@ function closeInfo(){
 $("infoClose").addEventListener("click",function(){closeInfo();SFX.tap();});
 function clearDeco(b){
   if(buildersFree()<=0){flashToast("All builders are busy! Wait, use Finish Now on a job, or build a Builder Hut (15 💎) in BUILD.");SFX.error();return;}
-  b.clearing={t:0,dur:(b.type==="pond"||b.type==="hill")?8:5};
+  b.clearing={t:0,dur:(b.type==="pond"||b.type==="hill")?120:60};
   SFX.hammer();refreshHUD();selectBuilding(b);saveGame();
   flashToast("Builder is clearing the "+TYPES[b.type].name+"…");
 }
@@ -274,7 +265,7 @@ function startUpgrade(b){
   b.upgrading={t:0,dur:upgradeTime(b)};
   advanceTutorial(4);
   SFX.hammer();refreshHUD();selectBuilding(b);saveGame();
-  flashToast(TYPES[b.type].name+" upgrade started! Builder is on it ("+upgradeTime(b)+"s).");
+  flashToast(TYPES[b.type].name+" upgrade started! Builder is on it ("+fmtDur(upgradeTime(b))+").");
 }
 function collectFrom(b,sx,sy){
   var t=TYPES[b.type];if(!t.prod||b.stored<1)return false;

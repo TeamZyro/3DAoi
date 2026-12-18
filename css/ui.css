@@ -804,3 +804,11 @@ body.photoMode #hudTop,body.photoMode #homeBar,body.photoMode .eventBanner,body.
 .roadLv{min-width:52px;text-align:center;font-weight:800;font-size:13px}
 .roadBody{font-size:14px}.roadBody small{font-size:12px;opacity:.9;line-height:1.35}
 .moreItem.moreLocked{opacity:.62;filter:grayscale(.5)}
+
+/* slim-start UI glitch fix */
+#homeBar button{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:4px 2px}
+#homeBar #attackBtn{font-size:clamp(14px,4.2vw,19px);letter-spacing:0}
+#homeBar .sideBtn{font-size:clamp(12px,3.8vw,16px)}
+.proNameRow h2{white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word;max-width:none}
+.proHead{min-width:0}.proNameRow{min-width:0;flex:1}
+#proRoadmap{position:static!important;max-width:100%}

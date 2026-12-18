@@ -66,7 +66,7 @@ var MAGIC_ITEMS={
 };
 var MAGIC_ITEM_ORDER=Object.keys(MAGIC_ITEMS);
 var SNACK_ORDER=MAGIC_ITEM_ORDER.filter(function(id){return MAGIC_ITEMS[id].kind==="snack";});
-function defaultBag(){return {trainingPotion:1,wallRing:2,builderSnack:1};}
+function defaultBag(){return {};}
 function defaultBoosts(){return {builderUntil:0,builderSnackUntil:0,researchUntil:0,labSnackUntil:0,
   trainingUntil:0,resourceUntil:0,clockUntil:0,guildSnackUntil:0,
   heroPowerRaids:0,heroSnackRaids:0,troopPowerRaids:0,powerSnackRaids:0,petPowerRaids:0,lootSnackRaids:0};}
@@ -429,7 +429,7 @@ function openItemTargetPicker(id){
   }
   if(id==="hammerBuilding")hammerBuildingTargets().slice(0,30).forEach(function(b){
     rows+=row(b.id,TYPES[b.type].name+" Lv "+b.level+" → "+(b.level+1),
-      "Free instant upgrade (normally "+costHtml(upgradeCost(b))+" · "+upgradeTime(b)+"s)");});
+      "Free instant upgrade (normally "+costHtml(upgradeCost(b))+" · "+fmtDur(upgradeTime(b))+")");});
   else if(id==="hammerFighting")hammerTroopTargets().forEach(function(k){
     rows+=row(k,TROOPS[k].name+" Lab Lv "+((S.troopLv&&S.troopLv[k])||1)+" → "+(((S.troopLv&&S.troopLv[k])||1)+1),
       TROOPS[k].desc);});

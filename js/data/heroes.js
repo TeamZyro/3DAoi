@@ -96,9 +96,9 @@ function isPetKind(kind){return PET_ORDER.indexOf(kind)>=0;}
 function defaultHeroLevels(){var a={};HERO_ORDER.forEach(function(k){a[k]=1;});return a;}
 function defaultPetLevels(){var a={};PET_ORDER.forEach(function(k){a[k]=1;});return a;}
 function defaultEquipment(){var a={};EQUIP_ORDER.forEach(function(id){
-  a[id]={lv:1,unlocked:!!EQUIPMENT[id].unlock.core&&EQUIPMENT[id].unlock.core<=1};});return a;}
+  a[id]={lv:1,unlocked:false};});return a;}
 function defaultHeroEquipment(){var a={};HERO_ORDER.forEach(function(h){
-  a[h]=EQUIP_ORDER.filter(function(id){return EQUIPMENT[id].hero===h;}).slice(0,2);});return a;}
+  a[h]=EQUIP_ORDER.filter(function(id){return EQUIPMENT[id].hero===h;}).slice(0,0);});return a;}
 function heroLevelOf(kind){
   if(kind==="hero"&&(!S.heroLevels||!S.heroLevels.hero))return S.heroLv||1;
   return Math.max(1,Math.min(10,Math.floor(Number(S.heroLevels&&S.heroLevels[kind])||1)));
@@ -146,7 +146,7 @@ function equippedIds(kind){
   refreshEquipmentUnlocks(true);
   return ((S.heroEquipment&&S.heroEquipment[kind])||[]).filter(function(id){
     return EQUIPMENT[id]&&EQUIPMENT[id].hero===kind&&S.equipment[id]&&S.equipment[id].unlocked;
-  }).slice(0,2);
+  }).slice(0,0);
 }
 function equipLevelOf(id){return Math.max(1,Math.min(10,Math.floor(Number(S.equipment&&S.equipment[id]&&S.equipment[id].lv)||1)));}
 function equipScale(id){return 1+0.12*(equipLevelOf(id)-1);}

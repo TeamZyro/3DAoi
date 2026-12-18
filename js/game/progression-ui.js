@@ -61,10 +61,10 @@ function openRoadmap(){
   var cl=coreLevel(),html="<h2>🗺️ Roadmap — Next Unlocks</h2>"+
     "<p class='sub'>Crystal Core Lv <b>"+cl+" / 8</b> · Upgrade the Core, then buy &amp; build the new things in BUILD / ARMY.</p>";
   var nq=nextQuest();
-  if(nq)html+="<div class='roadNext'>🎯 <b>Next quest:</b> "+escHtml(nq.name)+
+  if(nq)html+="<div class='roadNext'>🎯 <b>Big jobs take hours — raid while builders work, or use Books/Potions/Finish Now. Next quest:</b> "+escHtml(nq.name)+
     "<br><small>"+escHtml(nq.desc)+" · reward +"+nq.reward+" 💎</small></div>";
   if(cl<8)html+="<div class='roadNext'>⬆️ <b>Core Lv "+(cl+1)+"</b> costs "+
-    fmt(CORE_UPGRADE_COST[cl])+" gold · "+CORE_UPGRADE_TIME[cl]+"s"+
+    fmt(CORE_UPGRADE_COST[cl])+" gold · "+fmtDur(CORE_UPGRADE_TIME[cl])+
     (capacity("gold")<CORE_UPGRADE_COST[cl]?"<br><small>⚠ Build/upgrade a Gold Vault first — storage cap "+fmt(capacity("gold"))+"</small>":"")+"</div>";
   for(var lv=1;lv<=8;lv++){
     var names=unlockNamesAt(lv),state=lv<cl?"done":lv===cl?"now":"locked";
@@ -129,12 +129,12 @@ if(typeof _openProfileProg==="function"){
     var modal=document.getElementById("modal");
     if(!modal||document.getElementById("proRoadmap"))return;
     var b=document.createElement("button");
-    b.className="bigBtn";b.id="proRoadmap";
+    b.className="proRow";b.id="proRoadmap";b.style.cssText="display:block;width:100%;margin:10px 0;padding:12px;font-size:15px;font-weight:800;text-align:center";
     b.textContent="🗺️ Roadmap — Next Unlocks (Core Lv "+coreLevel()+")";
     b.addEventListener("click",openRoadmap);
-    var h=modal.querySelector("h2");
-    if(h&&h.parentNode)h.parentNode.insertBefore(b,h.nextSibling);
-    else modal.insertBefore(b,modal.firstChild);
+    var stats=modal.querySelector(".proStats");
+    if(stats&&stats.parentNode)stats.parentNode.insertBefore(b,stats);
+    else modal.appendChild(b);
   };
 }
 /* --- Hard gates on entry points (old saves grandfathered above) --- */
