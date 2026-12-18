@@ -5,7 +5,7 @@
    cached on demand only, so first load stays light.
    Bump CACHE_VERSION whenever precached files change shape; old caches are
    deleted on activate. */
-var CACHE_VERSION = 'aoi-kingdom-v5';
+var CACHE_VERSION = 'aoi-kingdom-v7';
 var PRECACHE = [
   "./",
   "index.html",
@@ -14,7 +14,7 @@ var PRECACHE = [
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
   "css/main.css",
-  "css/ui.css",
+  "css/ui.css","css/fantasy.css",
   "js/vendor/three.min.js",
   "js/core/errors.js",
   "js/data/buildings.js",
@@ -67,8 +67,8 @@ var PRECACHE = [
   "js/game/phone-ui.js",
   "js/game/content-ui.js",
   "js/game/raid-ui.js",
-  "js/game/festival-ui.js","js/game/final-ui.js","js/game/progression-ui.js",
-  "js/core/pwa.js",
+  "js/game/festival-ui.js","js/game/final-ui.js","js/game/progression-ui.js","js/game/fantasy-ui.js",
+  "js/core/pwa.js","js/core/miniapp.js",
   "js/game/boot.js"
 ];
 

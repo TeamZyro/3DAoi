@@ -15,6 +15,7 @@
 <title>Aoi Kingdom — 3D Village Battle</title>
 <link rel="stylesheet" href="css/main.css"/>
 <link rel="stylesheet" href="css/ui.css"/>
+<link rel="stylesheet" href="css/fantasy.css"/>
 </head>
 <body>
 <div id="nightSky"><div class="moon"></div></div>
@@ -122,6 +123,7 @@
 
 <!-- Game code: split into ordered classic scripts (shared global scope).
      Load order = original single-file order. See docs/ARCHITECTURE.md -->
+<script defer src="https://telegram.org/js/telegram-web-app.js"></script>
 <script defer src="js/vendor/three.min.js"></script>
 <script defer src="js/core/errors.js"></script>
 <script defer src="js/data/buildings.js"></script>
@@ -177,7 +179,9 @@
 <script defer src="js/game/festival-ui.js"></script>
 <script defer src="js/game/final-ui.js"></script>
 <script defer src="js/game/progression-ui.js"></script>
+<script defer src="js/game/fantasy-ui.js"></script>
 <script defer src="js/core/pwa.js"></script>
+<script defer src="js/core/miniapp.js"></script>
 <script defer src="js/game/boot.js"></script>
 </body>
 </html>
