@@ -812,3 +812,26 @@ body.photoMode #hudTop,body.photoMode #homeBar,body.photoMode .eventBanner,body.
 .proNameRow h2{white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word;max-width:none}
 .proHead{min-width:0}.proNameRow{min-width:0;flex:1}
 #proRoadmap{position:static!important;max-width:100%}
+
+/* ===== PRO BUTTON SYSTEM 2026-12-18: one look everywhere ===== */
+:root{--btn-r:14px;--btn-border:2px solid rgba(255,255,255,.35)}
+button{font-family:inherit;font-weight:800;letter-spacing:.2px;border-radius:var(--btn-r);border:var(--btn-border);
+ background:linear-gradient(180deg,#6d4fc2,#4b2f8f);color:#fff;cursor:pointer;
+ box-shadow:0 4px 0 rgba(20,8,50,.65),inset 0 1px 0 rgba(255,255,255,.45);
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:48px;padding:8px 12px;
+ transition:transform .06s,filter .06s;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(20,8,50,.65),inset 0 1px 0 rgba(255,255,255,.4);filter:brightness(1.12)}
+button:disabled{opacity:.5;filter:grayscale(.5);transform:none}
+#homeBar{display:flex;gap:8px;padding:8px;box-sizing:border-box}
+#homeBar button{flex:1 1 0;min-width:0;height:64px;min-height:64px;font-size:clamp(13px,4vw,17px);border-radius:16px;flex-direction:row}
+#homeBar #attackBtn{flex:1.25 1 0;background:linear-gradient(180deg,#ff6a5e,#d92b20);box-shadow:0 5px 0 #7a120c,inset 0 1px 0 rgba(255,255,255,.5)}
+#homeBar .sideBtn{background:linear-gradient(180deg,#7b5cd6,#51339e);flex-direction:column;gap:0;line-height:1.1}
+#homeBar .sideBtn small{font-size:10px;opacity:.85;font-weight:700}
+#zoomBtns button,#sideBtns button{width:48px;height:48px;min-height:48px;border-radius:14px;padding:0;font-size:18px}
+.infoBtns button,.editSimpleBar button,#editTools button,.expTabs button{min-height:52px;border-radius:14px}
+.infoBtns button.up{background:linear-gradient(180deg,#ffb340,#e07f00);box-shadow:0 4px 0 #8a4d00,inset 0 1px 0 rgba(255,255,255,.5)}
+.infoBtns button.collect{background:linear-gradient(180deg,#2fd68f,#0da271);box-shadow:0 4px 0 #065f43,inset 0 1px 0 rgba(255,255,255,.5)}
+.moreTile,.atkChoice{min-height:72px;border-radius:16px;flex-direction:column;gap:2px}
+.expDeploy button{min-height:64px;border-radius:14px;flex-direction:column;gap:1px}
+.setRow button,.nameRow button,#banner button,#coachMark button{min-height:48px;border-radius:12px}
